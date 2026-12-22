@@ -167,4 +167,12 @@ $('customerList').addEventListener('click',e=>{const b=e.target.closest('[data-d
 $('visitList').addEventListener('click',e=>{const b=e.target.closest('[data-delete-visit]');if(!b)return;if(confirm('این ویزیت حذف شود؟')){visits=visits.filter(v=>v.id!==b.dataset.deleteVisit);persist();toast('ویزیت حذف شد')}});
 $('orderList').addEventListener('click',e=>{const b=e.target.closest('[data-delete-order]');if(!b)return;if(confirm('این سفارش حذف شود؟')){orders=orders.filter(o=>o.id!==b.dataset.deleteOrder);persist();toast('سفارش حذف شد')}});
 $('visitDate').value=today();$('orderDate').value=today();renderAll();
+</script><script>
+(function () {
+  if (window.Eitaa && window.Eitaa.WebApp) {
+    const app = window.Eitaa.WebApp;
+    app.ready();
+    app.expand();
+  }
+})();
 </script></body></html>
