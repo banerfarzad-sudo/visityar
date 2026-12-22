@@ -179,10 +179,28 @@ $('orderList').addEventListener('click',e=>{const b=e.target.closest('[data-dele
 $('visitDate').value=today();$('orderDate').value=today();renderAll();
 </script><script>
 (function () {
-  if (window.Eitaa && window.Eitaa.WebApp) {
-    const app = window.Eitaa.WebApp;
-    app.ready();
-    app.expand();
+  const app = window.Eitaa && window.Eitaa.WebApp;
+
+  if (!app) return;
+
+  app.ready();
+  app.expand();
+
+  function updateTheme() {
+    const theme = app.themeParams || {};
+    const root = document.documentElement;
+
+    root.style.setProperty('--tg-theme-bg-color', theme.bg_color || '#f4f7f5');
+    root.style.setProperty('--tg-theme-text-color', theme.text_color || '#17231f');
+    root.style.setProperty('--tg-theme-hint-color', theme.hint_color || '#718078');
+    root.style.setProperty('--tg-theme-button-color', theme.button_color || '#176b55');
+    root.style.setProperty('--tg-theme-secondary-bg-color', theme.secondary_bg_color || '#e8f4ef');
+    root.style.setProperty('--tg-theme-section-bg-color', theme.section_bg_color || theme.bg_color || '#ffffff');
+    root.style.setProperty('--tg-theme-section-separator-color', theme.section_separator_color || '#e4ebe7');
+    root.style.setProperty('--tg-theme-destructive-text-color', theme.destructive_text_color || '#b42318');
   }
+
+  updateTheme();
+  app.onEvent('themeChanged', updateTheme);
 })();
 </script></body></html>
