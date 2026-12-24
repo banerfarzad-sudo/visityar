@@ -24,7 +24,47 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}.tab{
 .panel{margin-top:12px}.panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.panelhead h2{font-size:15px;margin:0}.hint{font-size:11px;color:var(--muted)}
 label{display:block;font-size:12px;color:#42534b;margin:11px 0 6px}input,select,textarea{width:100%;border:1px solid #dce5df;background:#fbfdfc;border-radius:10px;padding:12px;font:inherit;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b5515}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.primary{border:0;background:var(--green);color:white;border-radius:11px;padding:13px 15px;font:inherit;font-weight:700;width:100%;margin-top:14px}.secondary{border:1px solid var(--line);background:#fff;color:var(--green);border-radius:9px;padding:8px 11px;font:inherit;font-size:12px}.search{margin:0 0 10px}.customer,.record{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:9px;align-items:flex-start}.avatar{width:39px;height:39px;border-radius:12px;background:var(--green2);display:grid;place-items:center;color:var(--green);font-weight:800;flex-shrink:0}.cinfo{flex:1;min-width:0}.cname{font-weight:700}.meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.8}.empty{text-align:center;color:var(--muted);padding:20px 5px;line-height:2}.delete{border:0;background:#fff0ef;color:var(--red);border-radius:8px;padding:7px;font:inherit;font-size:11px}.profilebtn{border:1px solid #cfe2d8;background:#f3faf6;color:var(--green);border-radius:8px;padding:7px;font:inherit;font-size:11px}.actions{display:flex;gap:5px;flex-shrink:0}.modalback{position:fixed;inset:0;background:#10251dcc;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.modalback.open{display:flex}.modal{background:#fff;width:100%;max-width:680px;max-height:88vh;overflow:auto;border-radius:20px;padding:17px 15px 25px;box-shadow:0 12px 50px #0003}.modalhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.closemodal{border:0;background:#eef3f0;border-radius:9px;padding:8px 12px;font:inherit}.profilegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.profiletile{background:#f3f7f4;border-radius:11px;padding:11px}.profiletile small{color:var(--muted)}.profiletile strong{display:block;margin-top:5px;color:var(--green)}.notice{font-size:11px;line-height:1.9;color:#6b756f;background:#f0f4f1;border-radius:10px;padding:10px;margin-top:13px}.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#20352c;color:#fff;padding:11px 15px;border-radius:20px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;z-index:5}.toast.show{opacity:1}.money{font-weight:800;color:var(--green)}.section{display:none}.section.active{display:block}.pill{display:inline-block;background:var(--green2);color:var(--green);padding:4px 7px;border-radius:7px;font-size:10px;margin-top:5px}
 @media(max-width:380px){.grid2{grid-template-columns:1fr}.brand{font-size:19px}.tab{font-size:11px}}
-</style></head>
+/* Visityar 0.5 - Theme compatibility */
+.tab{
+  background:var(--card);
+  color:var(--ink);
+}
+label{
+  color:var(--muted);
+}
+input,select,textarea{
+  background:var(--bg);
+  color:var(--ink);
+  border-color:var(--line);
+  color-scheme:light dark;
+}
+.secondary{
+  background:var(--card);
+  color:var(--green);
+}
+.modal{
+  background:var(--card);
+  color:var(--ink);
+}
+.closemodal{
+  background:var(--green2);
+  color:var(--ink);
+}
+.profiletile{
+  background:var(--green2);
+}
+.notice{
+  background:var(--green2);
+  color:var(--muted);
+}
+.delete{
+  background:color-mix(in srgb,var(--red) 12%,var(--card));
+}
+.profilebtn{
+  background:var(--green2);
+  border-color:var(--line);
+  color:var(--green);
+}</style></head>
 <body>
 <header><div class="top"><div class="brand">ویزیت‌یار</div><div class="tag">نسخه آزمایشی ۰.۴</div></div><div class="welcome">سلام، به فضای کاری خودت خوش اومدی</div><div class="headline">مشتری، ویزیت و سفارش‌هات رو یکجا مدیریت کن</div></header>
 <main>
