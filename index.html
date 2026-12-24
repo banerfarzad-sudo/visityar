@@ -11,7 +11,21 @@
   :root {
     color-scheme: light dark;
   }
- </style>
+/* Dark theme form fix */
+input,
+select,
+textarea,
+option {
+  background-color: var(--card) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+  color-scheme: dark;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted) !important;
+} </style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#176b55"><title>ویزیت‌یار | نسخه آزمایشی ۰.۴</title>
 <style>
