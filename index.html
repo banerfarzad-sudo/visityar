@@ -81,7 +81,35 @@ input,select,textarea{
 }</style></head>
 <body>
 <header><div class="top"><div class="brand">ویزیت‌یار</div><div class="tag">نسخه آزمایشی ۰.۴</div></div><div class="welcome">سلام، به فضای کاری خودت خوش اومدی</div><div class="headline">مشتری، ویزیت و سفارش‌هات رو یکجا مدیریت کن</div></header>
-<main>
+<div class="panel" id="backupPanel">
+  <div class="panelhead">
+    <h2>پشتیبان‌گیری و بازیابی</h2>
+    <span class="hint">مدیریت اطلاعات</span>
+  </div>
+
+  <div class="notice">
+    از اطلاعات مشتریان، ویزیت‌ها و سفارش‌ها نسخه پشتیبان بگیر.
+    فایل پشتیبان را در جای امن نگهداری کن.
+  </div>
+
+  <button class="primary" type="button" id="exportBackup">
+    دریافت فایل پشتیبان
+  </button>
+
+  <button class="secondary" type="button"
+    id="importBackup"
+    style="width:100%;margin-top:10px;padding:12px">
+    بازیابی فایل پشتیبان
+  </button>
+
+  <input
+    type="file"
+    id="backupFile"
+    accept=".json,application/json"
+    hidden
+  >
+</div>
+ <main>
 <section class="stats">
 <div class="stat"><small>کل مشتریان</small><div class="num" id="totalCustomers">۰</div></div>
 <div class="stat"><small>ویزیت‌های ثبت‌شده</small><div class="num" id="totalVisits">۰</div></div>
@@ -256,5 +284,164 @@ $('visitDate').value=today();$('orderDate').value=today();renderAll();
 
   updateTheme();
   app.onEvent('themeChanged', updateTheme);
+})();
+</script><script>
+(function () {
+  const KEYS = {
+    customers: 'visityar_demo_customers_v1',
+    visits: 'visityar_demo_visits_v2',
+    orders: 'visityar_demo_orders_v2'
+  };
+
+  const exportBtn = document.getElementById('exportBackup');
+  const importBtn = document.getElementById('importBackup');
+  const fileInput = document.getElementById('backupFile');
+
+  if (!exportBtn || !importBtn || !fileInput) return;
+
+  function readData(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(value) ? value : [];
+    } catch (error) {
+      throw new Error('اطلاعات ذخیره‌شده قابل خواندن نیست.');
+    }
+  }
+
+  exportBtn.addEventListener('click', function () {
+    try {
+      const backup = {
+        app: 'Visityar',
+        version: 5,
+        createdAt: new Date().toISOString(),
+        data: {
+          customers: readData(KEYS.customers),
+          visits: readData(KEYS.visits),
+          orders: readData(KEYS.orders)
+        }
+      };
+
+      const blob = new Blob(
+        [JSON.stringify(backup, null, 2)],
+        { type: 'application/json;charset=utf-8' }
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = 'visityar-backup-' +
+        new Date().toISOString().slice(0, 10) + '.json';
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      if (typeof toast === 'function') {
+        toast('فایل پشتیبان آماده شد');
+      } else {
+        alert('فایل پشتیبان آماده شد.');
+      }
+    } catch (error) {
+      alert(error.message || 'خطا در تهیه نسخه پشتیبان');
+    }
+  });
+
+  importBtn.addEventListener('click', function () {
+    fileInput.value = '';
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', function () {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert('حجم فایل بیشتر از ۱۰ مگابایت است.');
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function () {
+      try {
+        const backup = JSON.parse(reader.result);
+
+        if (
+          !backup ||
+          backup.app !== 'Visityar' ||
+          !backup.data ||
+          !Array.isArray(backup.data.customers) ||
+          !Array.isArray(backup.data.visits) ||
+          !Array.isArray(backup.data.orders)
+        ) {
+          throw new Error('ساختار فایل پشتیبان معتبر نیست.');
+        }
+
+        const data = backup.data;
+
+        if (!confirm(
+          'با بازیابی این فایل، اطلاعات فعلی جایگزین می‌شود. ' +
+          'قبل از ادامه از اطلاعات فعلی پشتیبان بگیر. ادامه می‌دهی؟'
+        )) {
+          return;
+        }
+
+        const oldData = {
+          customers: localStorage.getItem(KEYS.customers),
+          visits: localStorage.getItem(KEYS.visits),
+          orders: localStorage.getItem(KEYS.orders)
+        };
+
+        try {
+          localStorage.setItem(
+            KEYS.customers,
+            JSON.stringify(data.customers)
+          );
+
+          localStorage.setItem(
+            KEYS.visits,
+            JSON.stringify(data.visits)
+          );
+
+          localStorage.setItem(
+            KEYS.orders,
+            JSON.stringify(data.orders)
+          );
+
+          customers = data.customers;
+          visits = data.visits;
+          orders = data.orders;
+
+          renderAll();
+
+          alert('اطلاعات با موفقیت بازیابی شد.');
+        } catch (error) {
+          Object.entries(KEYS).forEach(([name, key]) => {
+            if (oldData[name] === null) {
+              localStorage.removeItem(key);
+            } else {
+              localStorage.setItem(key, oldData[name]);
+            }
+          });
+
+          throw new Error('ذخیره اطلاعات انجام نشد. اطلاعات قبلی برگردانده شد.');
+        }
+      } catch (error) {
+        alert(error.message || 'فایل قابل بازیابی نیست.');
+      } finally {
+        fileInput.value = '';
+      }
+    };
+
+    reader.onerror = function () {
+      alert('خواندن فایل با خطا مواجه شد.');
+      fileInput.value = '';
+    };
+
+    reader.readAsText(file, 'UTF-8');
+  });
 })();
 </script></body></html>
