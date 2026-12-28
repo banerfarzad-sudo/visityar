@@ -423,25 +423,79 @@ $('visitDate').value=today();$('orderDate').value=today();renderAll();
             if (oldData[name] === null) {
               localStorage.removeItem(key);
             } else {
-              localStorage.setItem(key, oldData[name]);
-            }
-          });
 
-          throw new Error('ذخیره اطلاعات انجام نشد. اطلاعات قبلی برگردانده شد.');
-        }
-      } catch (error) {
-        alert(error.message || 'فایل قابل بازیابی نیست.');
-      } finally {
-        fileInput.value = '';
+exportBtn.addEventListener('click', async function () {
+  let url = null;
+
+  try {
+    const backup = {
+      app: 'Visityar',
+      version: 5,
+      createdAt: new Date().toISOString(),
+      data: {
+        customers: readData(KEYS.customers),
+        visits: readData(KEYS.visits),
+        orders: readData(KEYS.orders)
       }
     };
 
-    reader.onerror = function () {
-      alert('خواندن فایل با خطا مواجه شد.');
-      fileInput.value = '';
-    };
+    const json = JSON.stringify(backup, null, 2);
+    const fileName = 'visityar-backup-' +
+      new Date().toISOString().slice(0, 10) + '.json';
 
-    reader.readAsText(file, 'UTF-8');
-  });
-})();
+    const file = new File(
+      [json],
+      fileName,
+      { type: 'application/json' }
+    );
+
+    // روش اول: اشتراک‌گذاری فایل در اندروید
+    if (
+      navigator.share &&
+      navigator.canShare &&
+      navigator.canShare({ files: [file] })
+    ) {
+      await navigator.share({
+        title: 'پشتیبان ویزیت‌یار',
+        text: 'فایل پشتیبان اطلاعات ویزیت‌یار',
+        files: [file]
+      });
+
+      alert('درخواست اشتراک‌گذاری فایل انجام شد.');
+      return;
+    }
+
+    // روش دوم: دانلود معمولی مرورگر
+    const blob = new Blob(
+      [json],
+      { type: 'application/json;charset=utf-8' }
+    );
+
+    url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.style.display = 'none';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    alert(
+      'درخواست دانلود ارسال شد. پوشه دانلودهای گوشی را بررسی کن.'
+    );
+
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+
+    alert('خطا در تهیه یا اشتراک‌گذاری فایل پشتیبان: ' +
+      (error.message || 'خطای نامشخص'));
+  } finally {
+    if (url) {
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+  }
+});
+
 </script></body></html>
