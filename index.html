@@ -1492,6 +1492,905 @@ route12Initialize();
 
 })();
 
+/* ==========================================
+   ویزیت‌یار نسخه 1.3
+   سیستم مدیریت انبار و گردش کالا
+   سازگار با نسخه‌های 1.1 و 1.2
+========================================== */
+
+(function () {
+"use strict";
+
+const INV13_KEY = "visityar_demo_inventory_movements_v1";
+const INV13_LIMIT_KEY = "visityar_demo_inventory_limits_v1";
+
+let inventory13 = [];
+let inventoryLimits13 = {};
+
+function inv13Read(key, fallback) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || "null");
+        return value === null ? fallback : value;
+    } catch (e) {
+        return fallback;
+    }
+}
+
+function inv13Save() {
+    try {
+        localStorage.setItem(INV13_KEY, JSON.stringify(inventory13));
+        localStorage.setItem(INV13_LIMIT_KEY, JSON.stringify(inventoryLimits13));
+        return true;
+    } catch (e) {
+        alert("ذخیره اطلاعات انبار انجام نشد. حافظه مرورگر را بررسی کن.");
+        return false;
+    }
+}
+
+function inv13Id() {
+    return "inv13_" + Date.now().toString(36) +
+        Math.random().toString(36).slice(2, 8);
+}
+
+function inv13Esc(value) {
+    if (typeof esc === "function") return esc(String(value ?? ""));
+    return String(value ?? "").replace(/[&<>"']/g, function (c) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[c];
+    });
+}
+
+function inv13Date() {
+    return new Date().toISOString().slice(0, 10);
+}
+
+function inv13ValidDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return false;
+    const d = new Date(value + "T00:00:00");
+    return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+function inv13DateText(value) {
+    if (typeof dateText === "function") return dateText(value);
+    return value || "—";
+}
+
+function inv13Money(value) {
+    if (typeof money === "function") return money(value);
+    return Number(value || 0).toLocaleString("fa-IR") + " تومان";
+}
+
+function inv13ProductName(product) {
+    return product.name || product.title || product.productName || "کالای بدون نام";
+}
+
+function inv13ProductUnit(product) {
+    return product.unit || product.measure || "عدد";
+}
+
+function inv13Product(productId) {
+    return products.find(p => String(p.id) === String(productId));
+}
+
+/*
+ انواع گردش:
+ in      ورود
+ out     خروج
+ waste   ضایعات
+ return  مرجوعی سالم به انبار
+*/
+
+function inv13SignedQty(movement) {
+    const qty = Math.max(0, Number(movement.qty) || 0);
+
+    if (movement.type === "in" || movement.type === "return") {
+        return qty;
+    }
+
+    if (movement.type === "out" || movement.type === "waste") {
+        return -qty;
+    }
+
+    return 0;
+}
+
+function inv13Stock(productId) {
+    return inventory13
+        .filter(m => String(m.productId) === String(productId))
+        .reduce((sum, m) => sum + inv13SignedQty(m), 0);
+}
+
+function inv13Limit(productId) {
+    return Math.max(0, Number(inventoryLimits13[productId]) || 0);
+}
+
+function inv13TypeText(type) {
+    const names = {
+        in: "ورود کالا",
+        out: "خروج کالا",
+        waste: "ضایعات",
+        return: "مرجوعی سالم"
+    };
+    return names[type] || "نامشخص";
+}
+
+function inv13TypeClass(type) {
+    if (type === "in" || type === "return") return "green";
+    if (type === "waste") return "red";
+    return "orange";
+}
+
+function inv13ProductOptions(selected) {
+    return '<option value="">انتخاب کالا</option>' +
+        products.map(p => `
+            <option value="${inv13Esc(p.id)}"
+                ${String(p.id) === String(selected || "") ? "selected" : ""}>
+                ${inv13Esc(inv13ProductName(p))}
+            </option>
+        `).join("");
+}
+
+function inv13InstallStyle() {
+    if (document.getElementById("inv13Style")) return;
+
+    const style = document.createElement("style");
+    style.id = "inv13Style";
+
+    style.textContent = `
+        .inv13-grid {
+            display:grid;
+            grid-template-columns:repeat(2,minmax(0,1fr));
+            gap:8px;
+        }
+        .inv13-stat {
+            background:#f2f7f4;
+            border:1px solid #e0eae4;
+            padding:12px 7px;
+            border-radius:12px;
+            text-align:center;
+        }
+        .inv13-stat b {
+            display:block;
+            color:#176b55;
+            font-size:19px;
+            margin-bottom:4px;
+        }
+        .inv13-stat span {
+            font-size:11px;
+            color:#6d7d74;
+        }
+        .inv13-low {
+            border-right:4px solid #c33b3b !important;
+        }
+        .inv13-normal {
+            border-right:4px solid #20845f !important;
+        }
+        .inv13-actions {
+            display:flex;
+            flex-wrap:wrap;
+            gap:6px;
+            margin-top:9px;
+        }
+        .inv13-muted {
+            font-size:12px;
+            color:#718078;
+            line-height:1.9;
+        }
+        .inv13-stock-number {
+            font-size:20px;
+            font-weight:bold;
+            color:#176b55;
+        }
+        .inv13-filter {
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:8px;
+        }
+        @media(max-width:390px) {
+            .inv13-grid {gap:5px}
+        }
+    `;
+
+    document.head.appendChild(style);
+}
+
+function inv13InstallPage() {
+    if (document.getElementById("inventory13Page")) return;
+
+    const nav = document.getElementById("tabs");
+    const main = document.querySelector("main");
+
+    if (!nav || !main) {
+        console.error("بخش‌های اصلی برنامه برای نصب انبار پیدا نشدند.");
+        return;
+    }
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.page = "inventory13Page";
+    button.textContent = "مدیریت انبار";
+    nav.appendChild(button);
+
+    const section = document.createElement("section");
+    section.className = "page";
+    section.id = "inventory13Page";
+
+    section.innerHTML = `
+        <div class="card">
+            <h2>مدیریت موجودی انبار</h2>
+            <p class="muted">
+                ورود، خروج، ضایعات و مرجوعی کالا را ثبت کن.
+                موجودی هر محصول از روی گردش‌های ثبت‌شده محاسبه می‌شود.
+            </p>
+
+            <div class="inv13-grid">
+                <div class="inv13-stat">
+                    <b id="inv13ProductCount">۰</b>
+                    <span>تعداد کالاها</span>
+                </div>
+                <div class="inv13-stat">
+                    <b id="inv13LowCount">۰</b>
+                    <span>کالاهای کم‌موجود</span>
+                </div>
+                <div class="inv13-stat">
+                    <b id="inv13InCount">۰</b>
+                    <span>مجموع ورود امروز</span>
+                </div>
+                <div class="inv13-stat">
+                    <b id="inv13OutCount">۰</b>
+                    <span>مجموع خروج امروز</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>ثبت گردش جدید انبار</h2>
+
+            <div class="field">
+                <label>انتخاب کالا</label>
+                <select id="inv13Product"></select>
+            </div>
+
+            <div class="grid">
+                <div class="field">
+                    <label>نوع عملیات</label>
+                    <select id="inv13Type">
+                        <option value="in">ورود کالا</option>
+                        <option value="out">خروج کالا</option>
+                        <option value="waste">ضایعات</option>
+                        <option value="return">مرجوعی سالم به انبار</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>تعداد</label>
+                    <input type="number" id="inv13Qty"
+                        min="0.001" step="0.001" placeholder="مثلاً ۱۰">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>تاریخ عملیات</label>
+                <input type="date" id="inv13Date">
+            </div>
+
+            <div class="field">
+                <label>توضیحات</label>
+                <textarea id="inv13Note"
+                    placeholder="مثلاً خرید از تأمین‌کننده، تحویل به مشتری، خرابی کالا و..."></textarea>
+            </div>
+
+            <button class="btn" onclick="window.inv13Add()">
+                ثبت گردش انبار
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>فهرست موجودی کالاها</h2>
+
+            <div class="field">
+                <label>جستجوی کالا</label>
+                <input id="inv13Search" placeholder="نام کالا را بنویس..."
+                    oninput="window.inv13RenderProducts()">
+            </div>
+
+            <div id="inv13ProductsList"></div>
+        </div>
+
+        <div class="card">
+            <h2>هشدار کمبود موجودی</h2>
+            <div id="inv13Warnings"></div>
+        </div>
+
+        <div class="card">
+            <h2>تاریخچه گردش انبار</h2>
+
+            <div class="field">
+                <label>فیلتر کالا</label>
+                <select id="inv13HistoryProduct"></select>
+            </div>
+
+            <div class="inv13-filter">
+                <div class="field">
+                    <label>از تاریخ</label>
+                    <input type="date" id="inv13From">
+                </div>
+                <div class="field">
+                    <label>تا تاریخ</label>
+                    <input type="date" id="inv13To">
+                </div>
+            </div>
+
+            <button class="btn secondary" onclick="window.inv13RenderHistory()">
+                نمایش گردش‌ها
+            </button>
+
+            <div id="inv13History" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card">
+            <h2>گزارش گردش کالا</h2>
+
+            <div class="inv13-filter">
+                <div class="field">
+                    <label>از تاریخ</label>
+                    <input type="date" id="inv13ReportFrom">
+                </div>
+                <div class="field">
+                    <label>تا تاریخ</label>
+                    <input type="date" id="inv13ReportTo">
+                </div>
+            </div>
+
+            <button class="btn secondary" onclick="window.inv13Report()">
+                تهیه گزارش
+            </button>
+
+            <div id="inv13ReportResult" style="margin-top:12px"></div>
+        </div>
+    `;
+
+    main.appendChild(section);
+
+    document.getElementById("inv13Date").value = inv13Date();
+    document.getElementById("inv13From").value = inv13Date().slice(0, 8) + "01";
+    document.getElementById("inv13To").value = inv13Date();
+    document.getElementById("inv13ReportFrom").value = inv13Date().slice(0, 8) + "01";
+    document.getElementById("inv13ReportTo").value = inv13Date();
+}
+
+function inv13RefreshSelects() {
+    const productSelect = document.getElementById("inv13Product");
+    const historySelect = document.getElementById("inv13HistoryProduct");
+
+    if (!productSelect || !historySelect) return;
+
+    const oldProduct = productSelect.value;
+    const oldHistory = historySelect.value;
+
+    productSelect.innerHTML = inv13ProductOptions(oldProduct);
+    historySelect.innerHTML =
+        '<option value="">همه کالاها</option>' +
+        inv13ProductOptions(oldHistory).replace(
+            '<option value="">انتخاب کالا</option>', ""
+        );
+}
+
+function inv13RenderProducts() {
+    const list = document.getElementById("inv13ProductsList");
+    if (!list) return;
+
+    const search = (
+        document.getElementById("inv13Search")?.value || ""
+    ).trim().toLowerCase();
+
+    const filtered = products.filter(p =>
+        inv13ProductName(p).toLowerCase().includes(search)
+    );
+
+    list.innerHTML = filtered.length ? filtered.map(p => {
+        const stock = inv13Stock(p.id);
+        const limit = inv13Limit(p.id);
+        const low = stock <= limit;
+
+        return `
+            <div class="item ${low ? "inv13-low" : "inv13-normal"}">
+                <div class="item-top">
+                    <b>${inv13Esc(inv13ProductName(p))}</b>
+                    <span class="tag ${low ? "red" : "green"}">
+                        ${low ? "موجودی کم" : "موجودی مناسب"}
+                    </span>
+                </div>
+
+                <div class="inv13-muted">
+                    موجودی فعلی:
+                    <span class="inv13-stock-number">
+                        ${stock.toLocaleString("fa-IR")}
+                    </span>
+                    ${inv13Esc(inv13ProductUnit(p))}
+                </div>
+
+                <div class="inv13-muted">
+                    حداقل موجودی هشدار:
+                    ${limit.toLocaleString("fa-IR")}
+                    ${inv13Esc(inv13ProductUnit(p))}
+                </div>
+
+                <div class="inv13-actions">
+                    <button class="btn secondary small"
+                        onclick="window.inv13SetLimit('${inv13Esc(p.id)}')">
+                        تعیین حداقل موجودی
+                    </button>
+
+                    <button class="btn secondary small"
+                        onclick="window.inv13ShowProductHistory('${inv13Esc(p.id)}')">
+                        گردش این کالا
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join("") : '<div class="empty">کالایی پیدا نشد.</div>';
+}
+
+function inv13RenderWarnings() {
+    const el = document.getElementById("inv13Warnings");
+    if (!el) return;
+
+    const lowProducts = products.filter(p =>
+        inv13Stock(p.id) <= inv13Limit(p.id)
+    );
+
+    el.innerHTML = lowProducts.length ? lowProducts.map(p => `
+        <div class="item inv13-low">
+            <b>${inv13Esc(inv13ProductName(p))}</b>
+            <div class="muted">
+                موجودی:
+                ${inv13Stock(p.id).toLocaleString("fa-IR")}
+                ${inv13Esc(inv13ProductUnit(p))}
+            </div>
+            <div class="muted">
+                حد هشدار:
+                ${inv13Limit(p.id).toLocaleString("fa-IR")}
+            </div>
+        </div>
+    `).join("") : '<div class="empty">هیچ کالایی زیر حد هشدار نیست.</div>';
+}
+
+function inv13RenderStats() {
+    const low = products.filter(p =>
+        inv13Stock(p.id) <= inv13Limit(p.id)
+    ).length;
+
+    const todayMovements = inventory13.filter(m => m.date === inv13Date());
+
+    const inQty = todayMovements
+        .filter(m => m.type === "in" || m.type === "return")
+        .reduce((sum, m) => sum + Number(m.qty || 0), 0);
+
+    const outQty = todayMovements
+        .filter(m => m.type === "out" || m.type === "waste")
+        .reduce((sum, m) => sum + Number(m.qty || 0), 0);
+
+    document.getElementById("inv13ProductCount").textContent =
+        products.length.toLocaleString("fa-IR");
+
+    document.getElementById("inv13LowCount").textContent =
+        low.toLocaleString("fa-IR");
+
+    document.getElementById("inv13InCount").textContent =
+        inQty.toLocaleString("fa-IR");
+
+    document.getElementById("inv13OutCount").textContent =
+        outQty.toLocaleString("fa-IR");
+}
+
+function inv13RenderHistory() {
+    const el = document.getElementById("inv13History");
+    if (!el) return;
+
+    const productId = document.getElementById("inv13HistoryProduct").value;
+    const from = document.getElementById("inv13From").value;
+    const to = document.getElementById("inv13To").value;
+
+    if (!inv13ValidDate(from) || !inv13ValidDate(to) || from > to) {
+        alert("بازه تاریخ معتبر نیست.");
+        return;
+    }
+
+    const rows = inventory13.filter(m =>
+        (!productId || String(m.productId) === String(productId)) &&
+        m.date >= from &&
+        m.date <= to
+    ).sort((a, b) =>
+        b.date.localeCompare(a.date) ||
+        String(b.createdAt).localeCompare(String(a.createdAt))
+    );
+
+    el.innerHTML = rows.length ? rows.map(m => {
+        const p = inv13Product(m.productId);
+        const signed = inv13SignedQty(m);
+
+        return `
+            <div class="item">
+                <div class="item-top">
+                    <b>${inv13Esc(p ? inv13ProductName(p) : "کالای حذف‌شده")}</b>
+                    <span class="tag ${inv13TypeClass(m.type)}">
+                        ${inv13TypeText(m.type)}
+                    </span>
+                </div>
+
+                <div class="total-row">
+                    <span>تعداد</span>
+                    <b>${signed > 0 ? "+" : ""}${signed.toLocaleString("fa-IR")}</b>
+                </div>
+
+                <div class="muted">تاریخ: ${inv13DateText(m.date)}</div>
+                ${m.note ? `<div class="muted">توضیحات: ${inv13Esc(m.note)}</div>` : ""}
+            </div>
+        `;
+    }).join("") : '<div class="empty">گردشی در این بازه ثبت نشده است.</div>';
+}
+
+function inv13RenderAll() {
+    inv13RefreshSelects();
+    inv13RenderStats();
+    inv13RenderProducts();
+    inv13RenderWarnings();
+    inv13RenderHistory();
+}
+
+window.inv13Add = function () {
+    const productId = document.getElementById("inv13Product").value;
+    const type = document.getElementById("inv13Type").value;
+    const qty = Number(document.getElementById("inv13Qty").value);
+    const date = document.getElementById("inv13Date").value;
+    const note = document.getElementById("inv13Note").value.trim();
+
+    const product = inv13Product(productId);
+
+    if (!product) {
+        alert("یک کالای معتبر انتخاب کن.");
+        return;
+    }
+
+    if (!["in", "out", "waste", "return"].includes(type)) {
+        alert("نوع عملیات معتبر نیست.");
+        return;
+    }
+
+    if (!Number.isFinite(qty) || qty <= 0) {
+        alert("تعداد باید بیشتر از صفر باشد.");
+        return;
+    }
+
+    if (!inv13ValidDate(date)) {
+        alert("تاریخ عملیات معتبر نیست.");
+        return;
+    }
+
+    const stock = inv13Stock(productId);
+
+    if ((type === "out" || type === "waste") && qty > stock) {
+        alert(
+            "موجودی کافی نیست.\nموجودی فعلی: " +
+            stock.toLocaleString("fa-IR")
+        );
+        return;
+    }
+
+    const typeName = inv13TypeText(type);
+
+    if (!confirm(
+        "ثبت " + typeName + " برای کالای " +
+        inv13ProductName(product) + " به تعداد " +
+        qty.toLocaleString("fa-IR") + "؟"
+    )) return;
+
+    inventory13.push({
+        id: inv13Id(),
+        productId: productId,
+        type: type,
+        qty: qty,
+        date: date,
+        note: note,
+        createdAt: new Date().toISOString()
+    });
+
+    if (!inv13Save()) {
+        inventory13.pop();
+        return;
+    }
+
+    document.getElementById("inv13Qty").value = "";
+    document.getElementById("inv13Note").value = "";
+
+    inv13RenderAll();
+
+    alert("گردش انبار با موفقیت ثبت شد.");
+};
+
+window.inv13SetLimit = function (productId) {
+    const product = inv13Product(productId);
+    if (!product) return;
+
+    const current = inv13Limit(productId);
+
+    const value = prompt(
+        "حداقل موجودی هشدار برای " + inv13ProductName(product) +
+        " را وارد کن:",
+        String(current)
+    );
+
+    if (value === null) return;
+
+    const number = Number(value);
+
+    if (!Number.isFinite(number) || number < 0) {
+        alert("حداقل موجودی باید صفر یا بیشتر باشد.");
+        return;
+    }
+
+    inventoryLimits13[productId] = number;
+
+    if (!inv13Save()) return;
+
+    inv13RenderAll();
+};
+
+window.inv13ShowProductHistory = function (productId) {
+    const select = document.getElementById("inv13HistoryProduct");
+    if (!select) return;
+
+    select.value = String(productId);
+
+    document.getElementById("inv13From").value =
+        "2000-01-01";
+
+    document.getElementById("inv13To").value = inv13Date();
+
+    inv13RenderHistory();
+
+    document.getElementById("inv13History").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+};
+
+window.inv13RenderReport = function () {
+    window.inv13Report();
+};
+
+window.inv13Report = function () {
+    const from = document.getElementById("inv13ReportFrom").value;
+    const to = document.getElementById("inv13ReportTo").value;
+
+    if (!inv13ValidDate(from) || !inv13ValidDate(to) || from > to) {
+        alert("بازه تاریخ گزارش معتبر نیست.");
+        return;
+    }
+
+    const rows = inventory13.filter(m =>
+        m.date >= from && m.date <= to
+    );
+
+    const totalIn = rows
+        .filter(m => m.type === "in" || m.type === "return")
+        .reduce((sum, m) => sum + Number(m.qty || 0), 0);
+
+    const totalOut = rows
+        .filter(m => m.type === "out")
+        .reduce((sum, m) => sum + Number(m.qty || 0), 0);
+
+    const totalWaste = rows
+        .filter(m => m.type === "waste")
+        .reduce((sum, m) => sum + Number(m.qty || 0), 0);
+
+    const totalReturn = rows
+        .filter(m => m.type === "return")
+        .reduce((sum, m) => sum + Number(m.qty || 0), 0);
+
+    const el = document.getElementById("inv13ReportResult");
+
+    el.innerHTML = `
+        <div class="inv13-grid">
+            <div class="inv13-stat">
+                <b>${totalIn.toLocaleString("fa-IR")}</b>
+                <span>کل ورود</span>
+            </div>
+            <div class="inv13-stat">
+                <b>${totalOut.toLocaleString("fa-IR")}</b>
+                <span>کل خروج</span>
+            </div>
+            <div class="inv13-stat">
+                <b>${totalWaste.toLocaleString("fa-IR")}</b>
+                <span>ضایعات</span>
+            </div>
+            <div class="inv13-stat">
+                <b>${totalReturn.toLocaleString("fa-IR")}</b>
+                <span>مرجوعی سالم</span>
+            </div>
+        </div>
+
+        <hr>
+
+        <b>موجودی فعلی کالاها</b>
+
+        ${products.map(p => `
+            <div class="total-row">
+                <span>${inv13Esc(inv13ProductName(p))}</span>
+                <b>
+                    ${inv13Stock(p.id).toLocaleString("fa-IR")}
+                    ${inv13Esc(inv13ProductUnit(p))}
+                </b>
+            </div>
+        `).join("") || '<div class="empty">کالایی ثبت نشده است.</div>'}
+
+        <p class="muted">
+            گزارش بر اساس گردش‌های ثبت‌شده در انبار محاسبه شده است.
+            مرجوعی سالم به موجودی اضافه و ضایعات از موجودی کم می‌شود.
+        </p>
+    `;
+};
+
+/* اتصال به پشتیبان‌گیری نسخه 1.2 */
+function inv13BackupIntegration() {
+    if (typeof window.createBackup !== "function" ||
+        window.createBackup.inv13Patched) return;
+
+    const originalBackup = window.createBackup;
+
+    const wrappedBackup = function () {
+        originalBackup();
+
+        const backupField = document.getElementById("backupText");
+        if (!backupField || !backupField.value) return;
+
+        try {
+            const data = JSON.parse(backupField.value);
+            data.inventoryMovements = inventory13;
+            data.inventoryLimits = inventoryLimits13;
+            data.version = Math.max(Number(data.version) || 0, 13);
+
+            backupField.value = JSON.stringify(data, null, 2);
+        } catch (e) {
+            console.error("خطا در افزودن انبار به پشتیبان:", e);
+        }
+    };
+
+    wrappedBackup.inv13Patched = true;
+    window.createBackup = wrappedBackup;
+}
+
+/* اتصال به بازیابی نسخه 1.2 */
+function inv13RestoreIntegration() {
+    if (typeof window.restoreBackup !== "function" ||
+        window.restoreBackup.inv13Patched) return;
+
+    const originalRestore = window.restoreBackup;
+
+    const wrappedRestore = function () {
+        const field = document.getElementById("restoreText");
+        const raw = field ? field.value : "";
+
+        let data;
+
+        try {
+            data = JSON.parse(raw);
+        } catch (e) {
+            originalRestore();
+            return;
+        }
+
+        if (!data || !Array.isArray(data.customers) ||
+            !Array.isArray(data.visits) ||
+            !Array.isArray(data.orders)) {
+            originalRestore();
+            return;
+        }
+
+        let accepted = false;
+        const originalConfirm = window.confirm;
+
+        try {
+            window.confirm = function (message) {
+                const result = originalConfirm.call(window, message);
+                if (result) accepted = true;
+                return result;
+            };
+
+            originalRestore();
+        } finally {
+            window.confirm = originalConfirm;
+        }
+
+        if (accepted) {
+            inventory13 = Array.isArray(data.inventoryMovements)
+                ? data.inventoryMovements.filter(m =>
+                    m && m.id && m.productId &&
+                    ["in", "out", "waste", "return"].includes(m.type) &&
+                    Number(m.qty) > 0 &&
+                    inv13ValidDate(m.date)
+                )
+                : [];
+
+            inventoryLimits13 =
+                data.inventoryLimits &&
+                typeof data.inventoryLimits === "object" &&
+                !Array.isArray(data.inventoryLimits)
+                    ? data.inventoryLimits
+                    : {};
+
+            inv13Save();
+            inv13RenderAll();
+        }
+    };
+
+    wrappedRestore.inv13Patched = true;
+    window.restoreBackup = wrappedRestore;
+}
+
+function inv13PatchRenderAll() {
+    if (typeof window.renderAll !== "function" ||
+        window.renderAll.inv13Patched) return;
+
+    const originalRender = window.renderAll;
+
+    const wrappedRender = function () {
+        originalRender();
+        inv13RenderAll();
+    };
+
+    wrappedRender.inv13Patched = true;
+    window.renderAll = wrappedRender;
+}
+
+function inv13Initialize() {
+    inventory13 = inv13Read(INV13_KEY, []);
+    inventoryLimits13 = inv13Read(INV13_LIMIT_KEY, {});
+
+    if (!Array.isArray(inventory13)) inventory13 = [];
+    if (!inventoryLimits13 || typeof inventoryLimits13 !== "object" ||
+        Array.isArray(inventoryLimits13)) {
+        inventoryLimits13 = {};
+    }
+
+    inv13InstallStyle();
+    inv13InstallPage();
+    inv13RefreshSelects();
+
+    inv13BackupIntegration();
+    inv13RestoreIntegration();
+    inv13PatchRenderAll();
+
+    inv13RenderAll();
+
+    const nav = document.getElementById("tabs");
+
+    if (nav && !nav.dataset.inv13Listener) {
+        nav.dataset.inv13Listener = "1";
+
+        nav.addEventListener("click", function (event) {
+            const button = event.target.closest(
+                'button[data-page="inventory13Page"]'
+            );
+
+            if (button) {
+                inv13RefreshSelects();
+                inv13RenderAll();
+            }
+        });
+    }
+}
+
+inv13Initialize();
+
+})();
+
 </script>
 </body>
 </html>
