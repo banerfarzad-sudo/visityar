@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#176b55">
-<title>ویزیت‌یار | نسخه آزمایشی ۰.۶</title>
+<title>ویزیت‌یار | نسخه آزمایشی ۰.۷</title>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 
 <style>
@@ -32,8 +32,8 @@ main{max-width:700px;margin:-11px auto 0;padding:0 13px}
 .stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 4px 14px #183d2d08}
 .stat small{color:var(--muted)}
 .num{font-size:23px;font-weight:800;color:var(--green);margin-top:7px}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
-.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:10px 4px;font:inherit;font-size:12px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:11px 5px;font:inherit;font-size:12px}
 .tab.active{background:var(--green);color:white;border-color:var(--green)}
 .panel{margin-top:12px}
 .panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -74,7 +74,13 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .pill{display:inline-block;background:var(--green2);color:var(--green);padding:4px 7px;border-radius:7px;font-size:10px;margin-top:5px}
 .backup-text{min-height:150px;resize:vertical;direction:ltr;text-align:left;font-family:monospace;font-size:12px;line-height:1.7}
 .backup-help{font-size:11px;line-height:2;color:var(--muted);margin-top:8px}
-@media(max-width:380px){.grid2{grid-template-columns:1fr}.brand{font-size:19px}.tab{font-size:11px}}
+.backup-panel{margin-top:0}
+.backup-icon{width:48px;height:48px;border-radius:14px;background:var(--green2);color:var(--green);display:grid;place-items:center;font-size:23px;margin-bottom:12px}
+@media(max-width:380px){
+.grid2{grid-template-columns:1fr}
+.brand{font-size:19px}
+.tab{font-size:11px;padding:10px 3px}
+}
 </style>
 </head>
 
@@ -82,50 +88,13 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 <header>
 <div class="top">
 <div class="brand">ویزیت‌یار</div>
-<div class="tag">نسخه آزمایشی ۰.۶</div>
+<div class="tag">نسخه آزمایشی ۰.۷</div>
 </div>
 <div class="welcome">سلام، به فضای کاری خودت خوش اومدی</div>
 <div class="headline">مشتری، ویزیت و سفارش‌هات رو یکجا مدیریت کن</div>
 </header>
 
 <main>
-
-<div class="panel" id="backupPanel">
-<div class="panelhead">
-<h2>پشتیبان‌گیری و بازیابی</h2>
-<span class="hint">مدیریت اطلاعات</span>
-</div>
-
-<div class="notice">
-برای پشتیبان‌گیری، اطلاعات برنامه به متن تبدیل می‌شود.
-متن را کپی کن و در یک جای امن نگهداری کن.
-برای بازیابی نیز متن پشتیبان را در کادر پایین وارد کن.
-</div>
-
-<button class="primary" type="button" id="exportBackup">ساخت متن پشتیبان</button>
-
-<label for="backupOutput">متن پشتیبان ساخته‌شده</label>
-<textarea id="backupOutput" class="backup-text" rows="7" readonly placeholder="بعد از زدن دکمه ساخت پشتیبان، متن اینجا نمایش داده می‌شود."></textarea>
-
-<button class="secondary" type="button" id="copyBackup" style="width:100%;margin-top:9px;padding:12px">کپی متن پشتیبان</button>
-
-<div class="backup-help">
-اگر کپی خودکار کار نکرد، داخل متن بالا لمس طولانی کن، گزینه انتخاب همه را بزن و متن را کپی کن.
-</div>
-
-<div style="border-top:1px solid var(--line);margin-top:17px;padding-top:15px">
-<strong>بازیابی اطلاعات</strong>
-<div class="backup-help">
-متن پشتیبانی را که قبلاً ذخیره کرده‌ای در کادر زیر بچسبان.
-توجه: بازیابی، اطلاعات فعلی برنامه را جایگزین می‌کند.
-</div>
-
-<label for="backupInput">متن پشتیبان برای بازیابی</label>
-<textarea id="backupInput" class="backup-text" rows="7" placeholder="متن کامل پشتیبان را اینجا وارد کن..."></textarea>
-
-<button class="primary" type="button" id="restoreBackup">بررسی و بازیابی اطلاعات</button>
-</div>
-</div>
 
 <section class="stats">
 <div class="stat"><small>کل مشتریان</small><div class="num" id="totalCustomers">۰</div></div>
@@ -140,6 +109,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 <button class="tab" data-tab="orders">ثبت سفارش</button>
 <button class="tab" data-tab="history">سوابق</button>
 <button class="tab" data-tab="reports">پیگیری و گزارش</button>
+<button class="tab" data-tab="backup">پشتیبان‌گیری</button>
 </nav>
 
 <section id="customers" class="section active">
@@ -243,7 +213,48 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 </div>
 </section>
 
-<div class="notice">⚠️ نسخه آزمایشی ۰.۶ است. اطلاعات در حافظه همین مرورگر ذخیره می‌شود؛ با پاک‌کردن داده‌های مرورگر ممکن است از بین برود. هنوز به حساب ایتا یا سرور متصل نیست و برای اطلاعات واقعی/حساس یا استفاده تیمی مناسب نیست. مبالغ را به تومان وارد کن.</div>
+<!-- تب مستقل پشتیبان‌گیری -->
+<section id="backup" class="section">
+<div class="panel backup-panel">
+<div class="backup-icon">↗</div>
+<div class="panelhead">
+<h2>پشتیبان‌گیری و بازیابی</h2>
+<span class="hint">مدیریت اطلاعات</span>
+</div>
+
+<div class="notice">
+برای پشتیبان‌گیری، اطلاعات برنامه به متن تبدیل می‌شود.
+متن را کپی کن و در یک جای امن نگهداری کن.
+برای بازیابی نیز متن پشتیبان را در کادر پایین وارد کن.
+</div>
+
+<button class="primary" type="button" id="exportBackup">ساخت متن پشتیبان</button>
+
+<label for="backupOutput">متن پشتیبان ساخته‌شده</label>
+<textarea id="backupOutput" class="backup-text" rows="7" readonly placeholder="بعد از زدن دکمه ساخت پشتیبان، متن اینجا نمایش داده می‌شود."></textarea>
+
+<button class="secondary" type="button" id="copyBackup" style="width:100%;margin-top:9px;padding:12px">کپی متن پشتیبان</button>
+
+<div class="backup-help">
+اگر کپی خودکار کار نکرد، داخل متن بالا لمس طولانی کن، گزینه انتخاب همه را بزن و متن را کپی کن.
+</div>
+
+<div style="border-top:1px solid var(--line);margin-top:17px;padding-top:15px">
+<strong>بازیابی اطلاعات</strong>
+<div class="backup-help">
+متن پشتیبانی را که قبلاً ذخیره کرده‌ای در کادر زیر بچسبان.
+توجه: بازیابی، اطلاعات فعلی برنامه را جایگزین می‌کند.
+</div>
+
+<label for="backupInput">متن پشتیبان برای بازیابی</label>
+<textarea id="backupInput" class="backup-text" rows="7" placeholder="متن کامل پشتیبان را اینجا وارد کن..."></textarea>
+
+<button class="primary" type="button" id="restoreBackup">بررسی و بازیابی اطلاعات</button>
+</div>
+</div>
+</section>
+
+<div class="notice">⚠️ نسخه آزمایشی ۰.۷ است. اطلاعات در حافظه همین مرورگر ذخیره می‌شود؛ با پاک‌کردن داده‌های مرورگر ممکن است از بین برود. هنوز به حساب ایتا یا سرور متصل نیست و برای اطلاعات واقعی/حساس یا استفاده تیمی مناسب نیست. مبالغ را به تومان وارد کن.</div>
 </main>
 
 <div class="modalback" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
@@ -416,6 +427,7 @@ renderFollowups();
 renderReports();
 }
 
+/* مدیریت تب‌ها */
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
 document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
 document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));
@@ -586,9 +598,7 @@ await navigator.clipboard.writeText(output.value);
 toast('متن پشتیبان کپی شد');
 return;
 }
-}catch(error){
-/* در صورت نبود دسترسی، انتخاب متن برای کپی دستی */
-}
+}catch(error){}
 
 try{
 const copied=document.execCommand('copy');
@@ -655,7 +665,6 @@ const summary=
 
 if(!confirm(summary))return;
 
-/* نگهداری نسخه قبلی برای بازگشت در صورت بروز خطا */
 let oldData;
 
 try{
@@ -680,7 +689,6 @@ alert('اطلاعات با موفقیت بازیابی شد.');
 
 }catch(error){
 
-/* تلاش برای برگرداندن اطلاعات قبلی */
 if(oldData){
 try{
 Object.keys(KEYS).forEach(name=>{
