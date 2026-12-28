@@ -485,6 +485,1013 @@ function initialize(){
  addOrderLine();renderAll();
 }
 initialize();
+ 
+/* ==========================================
+   ویزیت‌یار نسخه 1.2
+   برنامه روزانه و مسیر ویزیت
+   سازگار با نسخه 1.1
+========================================== */
+
+(function () {
+"use strict";
+
+const ROUTE12_KEY = "visityar_demo_route_plans_v1";
+
+let routePlans = [];
+let routeSelectedDate = today();
+
+function routeRead() {
+    try {
+        const data = JSON.parse(localStorage.getItem(ROUTE12_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function routeSave() {
+    try {
+        localStorage.setItem(ROUTE12_KEY, JSON.stringify(routePlans));
+        return true;
+    } catch (e) {
+        alert("ذخیره برنامه ویزیت انجام نشد. فضای ذخیره‌سازی گوشی را بررسی کن.");
+        return false;
+    }
+}
+
+function routePriorityText(value) {
+    return value === "high" ? "فوری" :
+           value === "medium" ? "متوسط" : "عادی";
+}
+
+function routePriorityClass(value) {
+    return value === "high" ? "red" :
+           value === "medium" ? "orange" : "blue";
+}
+
+function routeStatusText(value) {
+    return value === "done" ? "انجام‌شده" :
+           value === "skipped" ? "انجام‌نشده" : "در انتظار";
+}
+
+function routeStatusClass(value) {
+    return value === "done" ? "green" :
+           value === "skipped" ? "red" : "orange";
+}
+
+function routeCustomerOptions(selected) {
+    return '<option value="">انتخاب مشتری</option>' +
+        customers.map(c =>
+            `<option value="${esc(c.id)}" ${c.id === selected ? "selected" : ""}>
+                ${esc(c.name)}${c.region ? " - " + esc(c.region) : ""}
+            </option>`
+        ).join("");
+}
+
+function routeInstallStyle() {
+    if (document.getElementById("route12Style")) return;
+
+    const style = document.createElement("style");
+    style.id = "route12Style";
+    style.textContent = `
+        .route-priority-high {
+            border-right: 4px solid #c43d3d !important;
+        }
+        .route-priority-medium {
+            border-right: 4px solid #b87916 !important;
+        }
+        .route-priority-low {
+            border-right: 4px solid #2768a5 !important;
+        }
+        .route-number {
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            width:27px;
+            height:27px;
+            border-radius:50%;
+            background:#e5f1eb;
+            color:#176b55;
+            font-weight:bold;
+            margin-left:6px;
+        }
+        .route-progress {
+            height:12px;
+            background:#e8efeb;
+            border-radius:20px;
+            overflow:hidden;
+            margin:10px 0;
+        }
+        .route-progress div {
+            height:100%;
+            background:#176b55;
+            transition:width .2s;
+        }
+        .route-address {
+            white-space:pre-wrap;
+            line-height:1.9;
+        }
+        .route-small {
+            font-size:11px;
+            color:#718078;
+        }
+        .route-stat-grid {
+            display:grid;
+            grid-template-columns:repeat(3,minmax(0,1fr));
+            gap:7px;
+        }
+        .route-stat {
+            background:#f3f7f5;
+            border:1px solid #e4ebe7;
+            border-radius:10px;
+            padding:10px 5px;
+            text-align:center;
+        }
+        .route-stat b {
+            display:block;
+            color:#176b55;
+            font-size:18px;
+        }
+        .route-stat span {
+            font-size:10px;
+            color:#718078;
+        }
+        .route-actions {
+            display:flex;
+            flex-wrap:wrap;
+            gap:6px;
+            margin-top:9px;
+        }
+        @media(max-width:390px) {
+            .route-stat-grid {gap:4px}
+            .route-stat {padding:8px 3px}
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+function routeInstallPage() {
+    if (document.getElementById("route12Page")) return;
+
+    const nav = document.getElementById("tabs");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.page = "route12Page";
+    button.textContent = "برنامه روزانه";
+    nav.appendChild(button);
+
+    const main = document.querySelector("main");
+    const section = document.createElement("section");
+    section.className = "page";
+    section.id = "route12Page";
+
+    section.innerHTML = `
+        <div class="card">
+            <h2>برنامه‌ریزی روزانه ویزیت</h2>
+            <p class="muted">
+                مشتریان موردنظر را برای هر روز انتخاب کن، اولویت بده
+                و ترتیب مراجعه را مشخص کن.
+            </p>
+
+            <div class="field">
+                <label>تاریخ برنامه</label>
+                <input type="date" id="routeDate">
+            </div>
+
+            <div class="field">
+                <label>انتخاب مشتری</label>
+                <select id="routeCustomer"></select>
+            </div>
+
+            <div class="grid">
+                <div class="field">
+                    <label>اولویت مراجعه</label>
+                    <select id="routePriority">
+                        <option value="medium">متوسط</option>
+                        <option value="high">فوری</option>
+                        <option value="low">عادی</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>ساعت تقریبی مراجعه</label>
+                    <input type="time" id="routeTime">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>یادداشت برنامه</label>
+                <textarea id="routeNote" placeholder="مثلاً پیگیری سفارش قبلی یا معرفی کالای جدید"></textarea>
+            </div>
+
+            <button class="btn" onclick="window.route12Add()">
+                افزودن به برنامه روزانه
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>خلاصه عملکرد روز</h2>
+
+            <div class="route-stat-grid">
+                <div class="route-stat">
+                    <b id="routeTotal">۰</b>
+                    <span>کل مراجعه‌ها</span>
+                </div>
+                <div class="route-stat">
+                    <b id="routeDone">۰</b>
+                    <span>انجام‌شده</span>
+                </div>
+                <div class="route-stat">
+                    <b id="routePending">۰</b>
+                    <span>باقی‌مانده</span>
+                </div>
+            </div>
+
+            <div class="route-progress">
+                <div id="routeProgressBar"></div>
+            </div>
+
+            <div class="muted" id="routeProgressText">
+                هنوز برنامه‌ای ثبت نشده است.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="item-top">
+                <h2>مسیر مراجعه امروز</h2>
+                <button class="btn secondary small" onclick="window.route12Sort()">
+                    مرتب‌سازی اولویت
+                </button>
+            </div>
+
+            <div class="field">
+                <label>نمایش برنامه تاریخ</label>
+                <input type="date" id="routeFilterDate">
+            </div>
+
+            <div id="routeList"></div>
+        </div>
+
+        <div class="card">
+            <h2>پیگیری‌های سررسیدشده</h2>
+            <p class="muted">
+                پیگیری‌هایی که تاریخ آن‌ها امروز یا قبل از امروز است.
+            </p>
+            <div id="routeFollowups"></div>
+        </div>
+
+        <div class="card">
+            <h2>گزارش عملکرد ویزیتور</h2>
+
+            <div class="grid">
+                <div class="field">
+                    <label>از تاریخ</label>
+                    <input type="date" id="routeReportFrom">
+                </div>
+                <div class="field">
+                    <label>تا تاریخ</label>
+                    <input type="date" id="routeReportTo">
+                </div>
+            </div>
+
+            <button class="btn secondary" onclick="window.route12Report()">
+                محاسبه گزارش
+            </button>
+
+            <hr>
+            <div id="routeReportResult"></div>
+        </div>
+    `;
+
+    main.appendChild(section);
+
+    document.getElementById("routeDate").value = today();
+    document.getElementById("routeFilterDate").value = today();
+    document.getElementById("routeReportFrom").value = today().slice(0, 8) + "01";
+    document.getElementById("routeReportTo").value = today();
+
+    document.getElementById("routeFilterDate").addEventListener("change", function () {
+        routeSelectedDate = this.value || today();
+        routeRender();
+    });
+
+    document.getElementById("routeDate").addEventListener("change", function () {
+        routeSelectedDate = this.value || today();
+    });
+}
+
+function routeRefreshCustomerSelect() {
+    const el = document.getElementById("routeCustomer");
+    if (!el) return;
+
+    const old = el.value;
+    el.innerHTML = routeCustomerOptions(old);
+
+    if (customers.some(c => c.id === old)) {
+        el.value = old;
+    }
+}
+
+function routeDayItems(date) {
+    return routePlans
+        .filter(p => p.date === date)
+        .sort((a, b) => {
+            const ta = a.time || "99:99";
+            const tb = b.time || "99:99";
+
+            if (ta !== tb && ta !== "99:99" && tb !== "99:99") {
+                return ta.localeCompare(tb);
+            }
+
+            return (Number(a.order) || 0) - (Number(b.order) || 0);
+        });
+}
+
+function routeRender() {
+    const date = document.getElementById("routeFilterDate")?.value || today();
+    routeSelectedDate = date;
+
+    const items = routeDayItems(date);
+
+    const done = items.filter(p => p.status === "done").length;
+    const skipped = items.filter(p => p.status === "skipped").length;
+    const pending = items.filter(p => !p.status || p.status === "pending").length;
+    const total = items.length;
+    const percent = total ? Math.round(done / total * 100) : 0;
+
+    document.getElementById("routeTotal").textContent = total.toLocaleString("fa-IR");
+    document.getElementById("routeDone").textContent = done.toLocaleString("fa-IR");
+    document.getElementById("routePending").textContent = (total - done - skipped).toLocaleString("fa-IR");
+    document.getElementById("routeProgressBar").style.width = percent + "%";
+    document.getElementById("routeProgressText").textContent =
+        total ? `درصد انجام برنامه: ${percent}٪ · انجام‌نشده: ${skipped}` :
+        "برای این روز هنوز برنامه‌ای ثبت نشده است.";
+
+    const list = document.getElementById("routeList");
+
+    list.innerHTML = items.length ? items.map((p, index) => {
+        const customer = customers.find(c => c.id === p.customerId);
+        const name = customer ? customer.name : "مشتری حذف‌شده";
+        const address = customer ? customer.address : "";
+        const priorityClass = p.priority === "high" ? "route-priority-high" :
+            p.priority === "medium" ? "route-priority-medium" : "route-priority-low";
+
+        return `
+            <div class="item ${priorityClass}">
+                <div class="item-top">
+                    <div>
+                        <span class="route-number">${(index + 1).toLocaleString("fa-IR")}</span>
+                        <b>${esc(name)}</b>
+                    </div>
+                    <span class="tag ${routeStatusClass(p.status)}">
+                        ${routeStatusText(p.status)}
+                    </span>
+                </div>
+
+                <div>
+                    <span class="tag ${routePriorityClass(p.priority)}">
+                        اولویت ${routePriorityText(p.priority)}
+                    </span>
+                    ${p.time ? `<span class="tag">${esc(p.time)}</span>` : ""}
+                </div>
+
+                ${address ? `<div class="muted route-address">آدرس: ${esc(address)}</div>` : ""}
+                ${p.note ? `<div class="muted">یادداشت: ${esc(p.note)}</div>` : ""}
+                ${p.result ? `<div class="muted">نتیجه: ${esc(p.result)}</div>` : ""}
+
+                <div class="route-actions">
+                    ${p.status !== "done" ? `
+                        <button class="btn small" onclick="window.route12Complete('${p.id}')">
+                            ثبت انجام ویزیت
+                        </button>
+                    ` : `
+                        <button class="btn secondary small" onclick="window.route12Reopen('${p.id}')">
+                            بازگرداندن به انتظار
+                        </button>
+                    `}
+
+                    ${p.status !== "skipped" ? `
+                        <button class="btn warning small" onclick="window.route12Skip('${p.id}')">
+                            انجام‌نشده
+                        </button>
+                    ` : ""}
+
+                    <button class="btn secondary small" onclick="window.route12Move('${p.id}',-1)">
+                        ↑
+                    </button>
+                    <button class="btn secondary small" onclick="window.route12Move('${p.id}',1)">
+                        ↓
+                    </button>
+                    <button class="btn secondary small" onclick="window.route12Edit('${p.id}')">
+                        ویرایش
+                    </button>
+                    <button class="btn danger small" onclick="window.route12Delete('${p.id}')">
+                        حذف
+                    </button>
+                    ${customer ? `
+                        <button class="btn secondary small" onclick="openProfile('${p.customerId}')">
+                            پرونده مشتری
+                        </button>
+                    ` : ""}
+                </div>
+            </div>
+        `;
+    }).join("") : '<div class="empty">برای این روز برنامه‌ای ثبت نشده است.</div>';
+
+    routeRenderFollowups();
+}
+
+function routeRenderFollowups() {
+    const due = visits.filter(v =>
+        v.followup &&
+        validDate(v.followup) &&
+        v.followup <= today()
+    ).sort((a, b) => a.followup.localeCompare(b.followup));
+
+    const el = document.getElementById("routeFollowups");
+    if (!el) return;
+
+    el.innerHTML = due.length ? due.map(v => `
+        <div class="item">
+            <b>${esc(customerName(v.customerId))}</b>
+            <div class="muted">
+                تاریخ پیگیری: ${dateText(v.followup)}
+                · ${v.followup < today() ? "عقب‌افتاده" : "امروز"}
+            </div>
+            <div class="muted">${esc(v.result || "")}</div>
+            <div class="route-actions">
+                <button class="btn secondary small"
+                    onclick="openProfile('${v.customerId}')">
+                    پرونده مشتری
+                </button>
+                <button class="btn small"
+                    onclick="window.route12PlanFollowup('${v.customerId}')">
+                    برنامه‌ریزی مراجعه
+                </button>
+            </div>
+        </div>
+    `).join("") : '<div class="empty">پیگیری سررسیدشده‌ای وجود ندارد.</div>';
+}
+
+window.route12Add = function () {
+    const customerId = document.getElementById("routeCustomer").value;
+    const date = document.getElementById("routeDate").value;
+    const priority = document.getElementById("routePriority").value;
+    const time = document.getElementById("routeTime").value;
+    const note = document.getElementById("routeNote").value.trim();
+
+    if (!customers.some(c => c.id === customerId)) {
+        alert("ابتدا یک مشتری معتبر انتخاب کن.");
+        return;
+    }
+
+    if (!validDate(date)) {
+        alert("تاریخ برنامه معتبر نیست.");
+        return;
+    }
+
+    const duplicate = routePlans.some(p =>
+        p.customerId === customerId &&
+        p.date === date &&
+        p.status !== "skipped"
+    );
+
+    if (duplicate) {
+        if (!confirm("این مشتری قبلاً برای این روز برنامه‌ریزی شده است. دوباره اضافه شود؟")) {
+            return;
+        }
+    }
+
+    const sameDay = routePlans.filter(p => p.date === date);
+
+    routePlans.push({
+        id: uid(),
+        customerId,
+        date,
+        priority,
+        time,
+        note,
+        status: "pending",
+        order: sameDay.length + 1,
+        visitId: "",
+        result: "",
+        createdAt: new Date().toISOString()
+    });
+
+    if (!routeSave()) return;
+
+    document.getElementById("routeNote").value = "";
+    document.getElementById("routeTime").value = "";
+
+    document.getElementById("routeFilterDate").value = date;
+    routeSelectedDate = date;
+
+    routeRender();
+    alert("مشتری به برنامه روزانه اضافه شد.");
+};
+
+window.route12Complete = function (id) {
+    const p = routePlans.find(x => x.id === id);
+    if (!p) return;
+
+    const result = prompt(
+        "نتیجه ویزیت را وارد کن:\nخرید کرد، خرید نکرد، نیاز به تماس مجدد یا سایر",
+        "خرید کرد"
+    );
+
+    if (result === null) return;
+
+    const note = prompt("یادداشت ویزیت (اختیاری):", p.note || "");
+    if (note === null) return;
+
+    if (!p.visitId || !visits.some(v => v.id === p.visitId)) {
+        const visitId = uid();
+
+        visits.unshift({
+            id: visitId,
+            customerId: p.customerId,
+            date: p.date,
+            result: result.trim() || "سایر",
+            note: note.trim(),
+            followup: "",
+            routePlanId: p.id,
+            createdAt: new Date().toISOString()
+        });
+
+        p.visitId = visitId;
+    } else {
+        const v = visits.find(x => x.id === p.visitId);
+        v.result = result.trim() || "سایر";
+        v.note = note.trim();
+    }
+
+    p.status = "done";
+    p.completedAt = new Date().toISOString();
+    p.result = result.trim();
+
+    routeSave();
+    persist();
+    routeRender();
+
+    if (typeof renderAll === "function") renderAll();
+
+    alert("ویزیت انجام‌شده ثبت شد و در سوابق ویزیت‌ها قرار گرفت.");
+};
+
+window.route12Reopen = function (id) {
+    const p = routePlans.find(x => x.id === id);
+    if (!p) return;
+
+    if (!confirm("وضعیت این برنامه به در انتظار برگردد؟")) return;
+
+    p.status = "pending";
+    p.completedAt = "";
+
+    routeSave();
+    routeRender();
+};
+
+window.route12Skip = function (id) {
+    const p = routePlans.find(x => x.id === id);
+    if (!p) return;
+
+    if (!confirm("این مراجعه به‌عنوان انجام‌نشده ثبت شود؟")) return;
+
+    p.status = "skipped";
+    p.completedAt = "";
+
+    routeSave();
+    routeRender();
+};
+
+window.route12Edit = function (id) {
+    const p = routePlans.find(x => x.id === id);
+    if (!p) return;
+
+    const customer = customers.find(c => c.id === p.customerId);
+
+    const note = prompt("یادداشت برنامه:", p.note || "");
+    if (note === null) return;
+
+    const time = prompt("ساعت مراجعه (مثلاً 10:30):", p.time || "");
+    if (time === null) return;
+
+    const validTime = !time.trim() || /^([01]\d|2[0-3]):[0-5]\d$/.test(time.trim());
+    if (!validTime) {
+        alert("ساعت واردشده معتبر نیست. نمونه صحیح: 10:30");
+        return;
+    }
+
+    const priority = prompt(
+        "اولویت را وارد کن: high / medium / low",
+        p.priority || "medium"
+    );
+    if (priority === null) return;
+
+    if (!["high", "medium", "low"].includes(priority.trim())) {
+        alert("اولویت معتبر نیست.");
+        return;
+    }
+
+    p.note = note.trim();
+    p.time = time.trim();
+    p.priority = priority.trim();
+
+    routeSave();
+    routeRender();
+};
+
+window.route12Delete = function (id) {
+    const p = routePlans.find(x => x.id === id);
+    if (!p) return;
+
+    if (!confirm("این برنامه از فهرست روزانه حذف شود؟ سوابق ویزیت ثبت‌شده حذف نمی‌شود.")) {
+        return;
+    }
+
+    routePlans = routePlans.filter(x => x.id !== id);
+
+    routeSave();
+    routeRender();
+};
+
+window.route12Move = function (id, direction) {
+    const p = routePlans.find(x => x.id === id);
+    if (!p) return;
+
+    const items = routeDayItems(p.date);
+    const index = items.findIndex(x => x.id === id);
+    const next = index + direction;
+
+    if (next < 0 || next >= items.length) return;
+
+    const other = items[next];
+    const currentOrder = Number(p.order) || index + 1;
+
+    p.order = Number(other.order) || next + 1;
+    other.order = currentOrder;
+
+    routeSave();
+    routeRender();
+};
+
+window.route12Sort = function () {
+    const date = document.getElementById("routeFilterDate").value || today();
+
+    const items = routePlans.filter(p => p.date === date);
+
+    const rank = { high: 1, medium: 2, low: 3 };
+
+    items.sort((a, b) =>
+        (rank[a.priority] || 2) - (rank[b.priority] || 2) ||
+        (a.time || "99:99").localeCompare(b.time || "99:99")
+    );
+
+    items.forEach((p, index) => {
+        p.order = index + 1;
+    });
+
+    routeSave();
+    routeRender();
+
+    alert("برنامه بر اساس اولویت و ساعت مرتب شد.");
+};
+
+window.route12PlanFollowup = function (customerId) {
+    document.getElementById("routeCustomer").value = customerId;
+    document.getElementById("routeDate").value = today();
+    document.getElementById("routeFilterDate").value = today();
+
+    routeSelectedDate = today();
+
+    navigate("route12Page");
+    routeRender();
+
+    document.getElementById("routeCustomer").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+};
+
+window.route12Report = function () {
+    const from = document.getElementById("routeReportFrom").value;
+    const to = document.getElementById("routeReportTo").value;
+
+    if (!validDate(from) || !validDate(to) || from > to) {
+        alert("بازه تاریخ گزارش معتبر نیست.");
+        return;
+    }
+
+    const items = routePlans.filter(p => p.date >= from && p.date <= to);
+
+    const done = items.filter(p => p.status === "done");
+    const skipped = items.filter(p => p.status === "skipped");
+    const pending = items.filter(p => !p.status || p.status === "pending");
+
+    const visitsInRange = visits.filter(v =>
+        v.date >= from && v.date <= to
+    );
+
+    const ordersInRange = orders.filter(o =>
+        o.date >= from &&
+        o.date <= to &&
+        o.status !== "لغو شده"
+    );
+
+    const sales = ordersInRange.reduce((sum, o) =>
+        sum + orderFinal(o), 0
+    );
+
+    const conversion = done.length
+        ? Math.round(ordersInRange.length / done.length * 100)
+        : 0;
+
+    document.getElementById("routeReportResult").innerHTML = `
+        <div class="route-stat-grid">
+            <div class="route-stat">
+                <b>${items.length.toLocaleString("fa-IR")}</b>
+                <span>برنامه ثبت‌شده</span>
+            </div>
+            <div class="route-stat">
+                <b>${done.length.toLocaleString("fa-IR")}</b>
+                <span>ویزیت انجام‌شده</span>
+            </div>
+            <div class="route-stat">
+                <b>${pending.length.toLocaleString("fa-IR")}</b>
+                <span>در انتظار</span>
+            </div>
+            <div class="route-stat">
+                <b>${skipped.length.toLocaleString("fa-IR")}</b>
+                <span>انجام‌نشده</span>
+            </div>
+            <div class="route-stat">
+                <b>${visitsInRange.length.toLocaleString("fa-IR")}</b>
+                <span>کل سوابق ویزیت</span>
+            </div>
+            <div class="route-stat">
+                <b>${ordersInRange.length.toLocaleString("fa-IR")}</b>
+                <span>تعداد سفارش</span>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="total-row">
+            <span>فروش ثبت‌شده در این بازه</span>
+            <b>${money(sales)}</b>
+        </div>
+
+        <div class="total-row">
+            <span>نسبت تعداد سفارش به ویزیت انجام‌شده</span>
+            <b>${conversion.toLocaleString("fa-IR")}٪</b>
+        </div>
+
+        <p class="muted">
+            این درصد یک شاخص ساده است و الزاماً نشان‌دهنده نرخ تبدیل دقیق هر ویزیت به سفارش نیست؛
+            زیرا ممکن است سفارش‌ها از ویزیت‌های روزهای قبل ثبت شده باشند.
+        </p>
+
+        <hr>
+
+        <b>عملکرد به تفکیک روز</b>
+
+        ${[...new Set(items.map(p => p.date))].sort().map(date => {
+            const day = items.filter(p => p.date === date);
+            const dayDone = day.filter(p => p.status === "done").length;
+
+            return `
+                <div class="total-row">
+                    <span>${dateText(date)}</span>
+                    <b>${dayDone.toLocaleString("fa-IR")} از ${day.length.toLocaleString("fa-IR")}</b>
+                </div>
+            `;
+        }).join("") || '<div class="empty">اطلاعاتی برای این بازه وجود ندارد.</div>'}
+    `;
+};
+
+function route12AddDashboard() {
+    const home = document.getElementById("home");
+    if (!home || document.getElementById("route12Dashboard")) return;
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.id = "route12Dashboard";
+
+    card.innerHTML = `
+        <div class="item-top">
+            <h2>برنامه ویزیت امروز</h2>
+            <button class="btn secondary small"
+                onclick="navigate('route12Page')">
+                مشاهده برنامه
+            </button>
+        </div>
+        <div id="route12DashboardContent"></div>
+    `;
+
+    const followups = document.getElementById("homeFollowups");
+    if (followups && followups.parentElement) {
+        followups.parentElement.insertBefore(card, followups);
+    } else {
+        home.appendChild(card);
+    }
+}
+
+function route12RenderDashboard() {
+    const el = document.getElementById("route12DashboardContent");
+    if (!el) return;
+
+    const items = routeDayItems(today());
+
+    const done = items.filter(p => p.status === "done").length;
+    const pending = items.filter(p => !p.status || p.status === "pending").length;
+
+    el.innerHTML = `
+        <div class="route-stat-grid">
+            <div class="route-stat">
+                <b>${items.length.toLocaleString("fa-IR")}</b>
+                <span>کل برنامه امروز</span>
+            </div>
+            <div class="route-stat">
+                <b>${done.toLocaleString("fa-IR")}</b>
+                <span>انجام‌شده</span>
+            </div>
+            <div class="route-stat">
+                <b>${pending.toLocaleString("fa-IR")}</b>
+                <span>باقی‌مانده</span>
+            </div>
+        </div>
+
+        ${items.slice(0, 3).map(p => `
+            <div class="total-row">
+                <span>${esc(customerName(p.customerId))}</span>
+                <span class="tag ${routeStatusClass(p.status)}">
+                    ${routeStatusText(p.status)}
+                </span>
+            </div>
+        `).join("")}
+
+        ${items.length ? "" : '<div class="empty">برای امروز برنامه‌ای ثبت نشده است.</div>'}
+    `;
+}
+
+function route12BackupIntegration() {
+    if (typeof createBackup !== "function" || createBackup.route12Patched) return;
+
+    const originalBackup = createBackup;
+
+    window.createBackup = function () {
+        const originalVersion = 11;
+        const data = {
+            app: "visityar",
+            version: 12,
+            createdAt: new Date().toISOString(),
+            customers,
+            visits,
+            orders,
+            products,
+            transactions,
+            financeSettings,
+            commissionPayments,
+            monthlyTarget,
+            routePlans
+        };
+
+        document.getElementById("backupText").value =
+            JSON.stringify(data, null, 2);
+
+        alert("پشتیبان نسخه ۱.۲ شامل برنامه‌های روزانه نیز آماده شد.");
+    };
+
+    window.createBackup.route12Patched = true;
+}
+
+function route12RestoreIntegration() {
+    if (typeof restoreBackup !== "function" || restoreBackup.route12Patched) return;
+
+    const originalRestore = restoreBackup;
+
+    window.restoreBackup = function () {
+        const raw = cVal("restoreText");
+        if (!raw) {
+            alert("متن پشتیبان را وارد کن.");
+            return;
+        }
+
+        let data;
+        try {
+            data = JSON.parse(raw);
+        } catch (e) {
+            alert("متن JSON معتبر نیست.");
+            return;
+        }
+
+        if (!data ||
+            !Array.isArray(data.customers) ||
+            !Array.isArray(data.visits) ||
+            !Array.isArray(data.orders)) {
+            alert("ساختار پشتیبان معتبر نیست.");
+            return;
+        }
+
+        if (!confirm("اطلاعات فعلی با پشتیبان جایگزین می‌شود. از داشتن نسخه پشتیبان فعلی مطمئنی؟")) {
+            return;
+        }
+
+        customers = data.customers.map(normalizeCustomer);
+        visits = data.visits;
+        orders = data.orders;
+        products = Array.isArray(data.products) ? data.products : [];
+        transactions = Array.isArray(data.transactions) ? data.transactions : [];
+        commissionPayments = Array.isArray(data.commissionPayments) ? data.commissionPayments : [];
+
+        financeSettings = {
+            rate: Number(data.financeSettings?.rate) || 0,
+            basis: data.financeSettings?.basis === "all" ? "all" : "delivered"
+        };
+
+        monthlyTarget = Math.max(0, Number(data.monthlyTarget) || 0);
+
+        routePlans = Array.isArray(data.routePlans)
+            ? data.routePlans.filter(p =>
+                p &&
+                p.id &&
+                p.customerId &&
+                validDate(p.date)
+            )
+            : [];
+
+        if (Array.isArray(data.transactions)) {
+            localStorage.setItem(KEYS.migrated, "1");
+        } else {
+            localStorage.removeItem(KEYS.migrated);
+            migrateLegacyPayments();
+        }
+
+        persist();
+        routeSave();
+
+        if (typeof renderAll === "function") renderAll();
+        routeRefreshCustomerSelect();
+        routeRender();
+        route12RenderDashboard();
+
+        alert("بازیابی اطلاعات انجام شد. برنامه‌های ویزیت نیز بازیابی شدند.");
+    };
+
+    window.restoreBackup.route12Patched = true;
+}
+
+function route12PatchRenderAll() {
+    if (typeof renderAll !== "function" || renderAll.route12Patched) return;
+
+    const original = renderAll;
+
+    window.renderAll = function () {
+        original();
+        routeRefreshCustomerSelect();
+        routeRender();
+        route12RenderDashboard();
+    };
+
+    window.renderAll.route12Patched = true;
+}
+
+function route12Initialize() {
+    routePlans = routeRead();
+
+    routeInstallStyle();
+    routeInstallPage();
+    routeRefreshCustomerSelect();
+    route12AddDashboard();
+
+    route12PatchRenderAll();
+    route12BackupIntegration();
+    route12RestoreIntegration();
+
+    routeRender();
+    route12RenderDashboard();
+
+    const nav = document.getElementById("tabs");
+
+    if (nav && !nav.dataset.route12Listener) {
+        nav.dataset.route12Listener = "1";
+
+        nav.addEventListener("click", function (e) {
+            const button = e.target.closest('button[data-page="route12Page"]');
+
+            if (button) {
+                routeRefreshCustomerSelect();
+                routeRender();
+                route12RenderDashboard();
+            }
+        });
+    }
+}
+
+route12Initialize();
+
+})();
+
 </script>
 </body>
 </html>
