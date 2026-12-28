@@ -5,34 +5,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#176b55">
-<title>ویزیت‌یار | نسخه ۰.۹</title>
+<title>ویزیت‌یار | نسخه ۱.۰</title>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <style>
-:root{--green:#176b55;--green2:#e8f4ef;--bg:#f4f7f6;--card:#fff;--text:#202b27;--muted:#718078;--line:#e4ebe7;--red:#c43d3d;--orange:#b87916;--blue:#2768a5}
+:root{--green:#176b55;--bg:#f4f7f6;--card:#fff;--text:#202b27;--muted:#718078;--line:#e4ebe7;--red:#c43d3d;--orange:#b87916;--blue:#2768a5}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.8}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-header{background:var(--green);color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0001}
+header{background:var(--green);color:white;padding:16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0001}
 .header-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 header h1{font-size:20px;margin:0}
 header small{opacity:.85}
 .version{font-size:11px;background:#ffffff25;padding:3px 8px;border-radius:20px}
-nav{display:flex;gap:7px;overflow-x:auto;padding:10px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:76px;z-index:4}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:72px;z-index:4}
 nav button{white-space:nowrap;border:0;border-radius:9px;padding:8px 12px;background:#f0f3f1;color:#405148;font-size:12px}
 nav button.active{background:var(--green);color:#fff}
-main{max-width:900px;margin:auto;padding:14px}
+main{max-width:950px;margin:auto;padding:14px}
 .page{display:none}.page.active{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #12251a05}
-h2{font-size:17px;margin:0 0 12px}
-h3{font-size:14px;margin:0 0 8px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.stat b{display:block;font-size:20px;color:var(--green)}
+.stat b{display:block;font-size:18px;color:var(--green);overflow-wrap:anywhere}
 .stat span{font-size:11px;color:var(--muted)}
-.field{margin-bottom:10px}
-.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.field{margin-bottom:10px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
 input,select,textarea{width:100%;border:1px solid #dce5df;border-radius:9px;padding:10px;background:#fff;color:#202b27;outline:none;min-height:42px}
 textarea{min-height:75px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--green)}
@@ -47,36 +45,37 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .item-title{font-weight:bold;font-size:14px}
 .tag{display:inline-block;font-size:10px;border-radius:20px;padding:2px 8px;background:#edf3f0;color:#426054;margin:2px}
-.tag.green{background:#e4f5eb;color:#187344}
-.tag.orange{background:#fff2dc;color:#96600b}
-.tag.red{background:#ffebeb;color:#b12d2d}
-.tag.blue{background:#e9f2ff;color:#245e9b}
+.tag.green{background:#e4f5eb;color:#187344}.tag.orange{background:#fff2dc;color:#96600b}
+.tag.red{background:#ffebeb;color:#b12d2d}.tag.blue{background:#e9f2ff;color:#245e9b}
 .empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .hidden{display:none!important}
-.product-line{display:grid;grid-template-columns:1fr 85px 95px 35px;gap:6px;align-items:center;margin-bottom:7px}
+.product-line{display:grid;grid-template-columns:1fr 75px 90px 32px;gap:6px;align-items:center;margin-bottom:7px}
 .product-line input,.product-line select{min-width:0;padding:7px;font-size:12px}
 .product-line button{border:0;background:#ffeded;color:var(--red);border-radius:8px;height:38px}
-.total-row{display:flex;justify-content:space-between;padding:5px 0}
+.total-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0}
 .total-row strong{color:var(--green)}
 footer{text-align:center;color:#91a098;font-size:10px;padding:20px}
-@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:390px){.product-line{grid-template-columns:1fr 65px 75px 30px}.product-line input,.product-line select{font-size:11px}}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:390px){.product-line{grid-template-columns:1fr 60px 70px 28px}.product-line input,.product-line select{font-size:10px}}
 </style>
 </head>
 <body>
 <header>
  <div class="header-row">
-  <div><h1>ویزیت‌یار</h1><small>مدیریت مشتریان، ویزیت و فروش</small></div>
-  <span class="version">نسخه ۰.۹</span>
+  <div><h1>ویزیت‌یار</h1><small>مدیریت مشتریان، ویزیت، فروش و امور مالی</small></div>
+  <span class="version">نسخه ۱.۰</span>
  </div>
 </header>
+
 <nav id="tabs">
  <button class="active" data-page="home">داشبورد</button>
  <button data-page="customers">مشتریان</button>
  <button data-page="visits">ثبت ویزیت</button>
  <button data-page="products">بانک کالا</button>
  <button data-page="orders">ثبت سفارش</button>
+ <button data-page="finance">دفتر مالی</button>
+ <button data-page="commission">پورسانت</button>
  <button data-page="history">سوابق</button>
  <button data-page="reports">گزارش‌ها</button>
  <button data-page="backup">پشتیبان‌گیری</button>
@@ -91,20 +90,16 @@ footer{text-align:center;color:#91a098;font-size:10px;padding:20px}
   <div class="stat"><b id="sSales">۰</b><span>مبلغ کل فروش</span></div>
  </div>
  <div class="card">
-  <h2>خلاصه عملکرد فروش</h2>
+  <h2>خلاصه عملکرد مالی</h2>
   <div class="total-row"><span>فروش امروز</span><strong id="todaySales">۰</strong></div>
   <div class="total-row"><span>فروش این ماه</span><strong id="monthSales">۰</strong></div>
-  <div class="total-row"><span>مبلغ دریافت‌شده</span><strong id="paidSales">۰</strong></div>
-  <div class="total-row"><span>مانده حساب مشتریان</span><strong id="remainingSales">۰</strong></div>
+  <div class="total-row"><span>دریافتی خالص</span><strong id="paidSales">۰</strong></div>
+  <div class="total-row"><span>مانده بدهکاری مشتریان</span><strong id="remainingSales">۰</strong></div>
+  <div class="total-row"><span>طلب مشتریان</span><strong id="creditSales">۰</strong></div>
  </div>
- <div class="card">
-  <h2>پیگیری‌های امروز و عقب‌افتاده</h2>
-  <div id="homeFollowups"></div>
- </div>
- <div class="card">
-  <h2>آخرین سفارش‌ها</h2>
-  <div id="homeOrders"></div>
- </div>
+ <div class="card"><h2>پیگیری‌های امروز و عقب‌افتاده</h2><div id="homeFollowups"></div></div>
+ <div class="card"><h2>آخرین سفارش‌ها</h2><div id="homeOrders"></div></div>
+ <div class="card"><h2>بدهکاران اصلی</h2><div id="homeDebtors"></div></div>
 </section>
 
 <section class="page" id="customers">
@@ -112,38 +107,28 @@ footer{text-align:center;color:#91a098;font-size:10px;padding:20px}
   <h2 id="customerFormTitle">ثبت مشتری جدید</h2>
   <input type="hidden" id="customerEditId">
   <div class="grid">
-   <div class="field"><label>نام مشتری / فروشگاه *</label><input id="cName" placeholder="نام مشتری"></div>
-   <div class="field"><label>صنف</label><input id="cType" placeholder="مثلاً قنادی، کافه، خشکبار"></div>
-   <div class="field"><label>شماره تماس</label><input id="cPhone" type="tel" placeholder="شماره تماس"></div>
-   <div class="field"><label>شماره تماس دوم</label><input id="cPhone2" type="tel" placeholder="شماره دوم"></div>
-   <div class="field"><label>نام مسئول خرید</label><input id="cBuyer" placeholder="نام مسئول خرید"></div>
-   <div class="field"><label>وضعیت مشتری</label>
-    <select id="cStatus"><option value="فعال">فعال</option><option value="بالقوه">بالقوه</option><option value="غیرفعال">غیرفعال</option></select>
-   </div>
-   <div class="field"><label>منطقه / شهر</label><input id="cRegion" placeholder="مثلاً شیراز"></div>
-   <div class="field"><label>محله / محدوده</label><input id="cArea" placeholder="مثلاً معالی‌آباد"></div>
+   <div class="field"><label>نام مشتری / فروشگاه *</label><input id="cName"></div>
+   <div class="field"><label>صنف</label><input id="cType"></div>
+   <div class="field"><label>شماره تماس</label><input id="cPhone" type="tel"></div>
+   <div class="field"><label>شماره تماس دوم</label><input id="cPhone2" type="tel"></div>
+   <div class="field"><label>نام مسئول خرید</label><input id="cBuyer"></div>
+   <div class="field"><label>وضعیت مشتری</label><select id="cStatus"><option>فعال</option><option>بالقوه</option><option>غیرفعال</option></select></div>
+   <div class="field"><label>منطقه / شهر</label><input id="cRegion"></div>
+   <div class="field"><label>محله / محدوده</label><input id="cArea"></div>
   </div>
-  <div class="field"><label>آدرس</label><textarea id="cAddress" placeholder="آدرس مشتری"></textarea></div>
-  <div class="field hidden" id="lostReasonWrap"><label>علت غیرفعال شدن / از دست رفتن مشتری</label><textarea id="cLostReason" placeholder="علت را بنویسید (اختیاری)"></textarea></div>
-  <div class="field"><label>یادداشت</label><textarea id="cNote" placeholder="توضیحات تکمیلی"></textarea></div>
-  <div class="actions">
-   <button class="btn" id="saveCustomerBtn" onclick="saveCustomer()">ثبت مشتری</button>
-   <button class="btn secondary hidden" id="cancelCustomerEdit" onclick="resetCustomerForm()">انصراف از ویرایش</button>
-  </div>
+  <div class="field"><label>آدرس</label><textarea id="cAddress"></textarea></div>
+  <div class="field hidden" id="lostReasonWrap"><label>علت غیرفعال شدن مشتری</label><textarea id="cLostReason"></textarea></div>
+  <div class="field"><label>یادداشت</label><textarea id="cNote"></textarea></div>
+  <div class="actions"><button class="btn" id="saveCustomerBtn" onclick="saveCustomer()">ثبت مشتری</button><button class="btn secondary hidden" id="cancelCustomerEdit" onclick="resetCustomerForm()">انصراف</button></div>
  </div>
-
  <div class="card">
   <h2>فهرست مشتریان</h2>
-  <div class="field"><label>جستجو</label><input id="customerSearch" placeholder="نام، تلفن، مسئول خرید، منطقه..." oninput="renderCustomers()"></div>
+  <div class="field"><label>جستجو</label><input id="customerSearch" oninput="renderCustomers()" placeholder="نام، تلفن، منطقه..."></div>
   <div class="grid">
    <div class="field"><label>فیلتر صنف</label><select id="filterType" onchange="renderCustomers()"><option value="">همه صنف‌ها</option></select></div>
    <div class="field"><label>فیلتر وضعیت</label><select id="filterStatus" onchange="renderCustomers()"><option value="">همه وضعیت‌ها</option><option>فعال</option><option>بالقوه</option><option>غیرفعال</option></select></div>
    <div class="field"><label>فیلتر منطقه</label><select id="filterRegion" onchange="renderCustomers()"><option value="">همه مناطق</option></select></div>
-   <div class="field"><label>مرتب‌سازی</label>
-    <select id="sortCustomers" onchange="renderCustomers()">
-     <option value="new">جدیدترین</option><option value="name">ترتیب الفبایی</option><option value="sales">بیشترین خرید</option>
-    </select>
-   </div>
+   <div class="field"><label>مرتب‌سازی</label><select id="sortCustomers" onchange="renderCustomers()"><option value="new">جدیدترین</option><option value="name">الفبایی</option><option value="sales">بیشترین خرید</option></select></div>
   </div>
   <div id="customerList"></div>
  </div>
@@ -159,11 +144,9 @@ footer{text-align:center;color:#91a098;font-size:10px;padding:20px}
   <div class="field"><label>انتخاب مشتری *</label><select id="vCustomer"></select></div>
   <div class="grid">
    <div class="field"><label>تاریخ ویزیت</label><input type="date" id="vDate"></div>
-   <div class="field"><label>نتیجه ویزیت</label>
-    <select id="vResult"><option>خرید کرد</option><option>خرید نکرد</option><option>نیاز به تماس مجدد</option><option>مشتری در دسترس نبود</option><option>سایر</option></select>
-   </div>
+   <div class="field"><label>نتیجه ویزیت</label><select id="vResult"><option>خرید کرد</option><option>خرید نکرد</option><option>نیاز به تماس مجدد</option><option>مشتری در دسترس نبود</option><option>سایر</option></select></div>
   </div>
-  <div class="field"><label>یادداشت ویزیت</label><textarea id="vNote" placeholder="نتیجه مذاکره، نیاز مشتری و..."></textarea></div>
+  <div class="field"><label>یادداشت ویزیت</label><textarea id="vNote"></textarea></div>
   <div class="field"><label>تاریخ پیگیری بعدی</label><input type="date" id="vFollowup"></div>
   <button class="btn" onclick="saveVisit()">ثبت ویزیت</button>
  </div>
@@ -175,10 +158,10 @@ footer{text-align:center;color:#91a098;font-size:10px;padding:20px}
   <h2 id="productFormTitle">ثبت کالا در بانک کالا</h2>
   <input type="hidden" id="productEditId">
   <div class="grid">
-   <div class="field"><label>نام کالا *</label><input id="pName" placeholder="نام محصول"></div>
-   <div class="field"><label>کد کالا</label><input id="pCode" placeholder="کد یا شناسه"></div>
-   <div class="field"><label>دسته‌بندی</label><input id="pCategory" placeholder="مثلاً شکلات، مواد اولیه"></div>
-   <div class="field"><label>واحد</label><input id="pUnit" placeholder="کارتن، عدد، کیلو..." value="عدد"></div>
+   <div class="field"><label>نام کالا *</label><input id="pName"></div>
+   <div class="field"><label>کد کالا</label><input id="pCode"></div>
+   <div class="field"><label>دسته‌بندی</label><input id="pCategory"></div>
+   <div class="field"><label>واحد</label><input id="pUnit" value="عدد"></div>
    <div class="field"><label>قیمت واحد (تومان)</label><input id="pPrice" type="number" min="0"></div>
   </div>
   <div class="field"><label>توضیحات</label><textarea id="pNote"></textarea></div>
@@ -200,7 +183,7 @@ footer{text-align:center;color:#91a098;font-size:10px;padding:20px}
   <div id="orderLines"></div>
   <hr>
   <div class="field"><label>تخفیف (تومان)</label><input id="oDiscount" type="number" min="0" value="0" oninput="updateOrderTotals()"></div>
-  <div class="field"><label>مبلغ پرداخت‌شده (تومان)</label><input id="oPaid" type="number" min="0" value="0" oninput="updateOrderTotals()"></div>
+  <div class="field"><label>پرداخت اولیه هنگام ثبت سفارش (تومان)</label><input id="oPaid" type="number" min="0" value="0" oninput="updateOrderTotals()"></div>
   <div class="total-row"><span>جمع اقلام</span><strong id="oSubtotalView">۰ تومان</strong></div>
   <div class="total-row"><span>مبلغ نهایی</span><strong id="oFinalView">۰ تومان</strong></div>
   <div class="total-row"><span>مانده</span><strong id="oRemainingView">۰ تومان</strong></div>
@@ -209,8 +192,80 @@ footer{text-align:center;color:#91a098;font-size:10px;padding:20px}
  </div>
 </section>
 
+<section class="page" id="finance">
+ <div class="card">
+  <h2>ثبت دریافت یا پرداخت</h2>
+  <p class="muted">دریافت وجه از مشتری، بدهی او را کم می‌کند. پرداخت وجه به مشتری (مثلاً برگشت پول) بدهی او را افزایش می‌دهد.</p>
+  <div class="field"><label>مشتری *</label><select id="tCustomer"></select></div>
+  <div class="grid">
+   <div class="field"><label>نوع تراکنش</label><select id="tType"><option value="دریافت">دریافت از مشتری</option><option value="پرداخت">پرداخت به مشتری / برگشت وجه</option></select></div>
+   <div class="field"><label>تاریخ</label><input type="date" id="tDate"></div>
+   <div class="field"><label>مبلغ (تومان) *</label><input type="number" id="tAmount" min="1" placeholder="مبلغ مثبت"></div>
+   <div class="field"><label>روش پرداخت</label><select id="tMethod"><option>نقدی</option><option>کارت‌به‌کارت</option><option>کارتخوان</option><option>حواله</option><option>چک</option><option>سایر</option></select></div>
+  </div>
+  <div class="field"><label>شماره پیگیری / مرجع</label><input id="tReference"></div>
+  <div class="field"><label>توضیحات</label><textarea id="tNote"></textarea></div>
+  <button class="btn" onclick="saveTransaction()">ثبت تراکنش مالی</button>
+ </div>
+ <div class="card">
+  <h2>خلاصه حساب مشتریان</h2>
+  <div class="stats">
+   <div class="stat"><b id="fReceivable">۰</b><span>مجموع بدهی مشتریان</span></div>
+   <div class="stat"><b id="fCredit">۰</b><span>مجموع طلب مشتریان</span></div>
+   <div class="stat"><b id="fReceived">۰</b><span>دریافت خالص</span></div>
+   <div class="stat"><b id="fTransactions">۰</b><span>تعداد تراکنش‌ها</span></div>
+  </div>
+ </div>
+ <div class="card"><h2>گزارش بدهکاران</h2><div id="debtorList"></div></div>
+ <div class="card">
+  <h2>گردش تراکنش‌ها</h2>
+  <div class="field"><label>جستجوی مشتری</label><input id="transactionSearch" oninput="renderFinance()" placeholder="نام مشتری..."></div>
+  <div id="transactionList"></div>
+ </div>
+</section>
+
+<section class="page" id="commission">
+ <div class="card">
+  <h2>تنظیمات پورسانت</h2>
+  <div class="field"><label>درصد پورسانت</label><input type="number" id="commissionRate" min="0" max="100" step="0.01" placeholder="مثلاً ۳"></div>
+  <div class="field"><label>مبنای محاسبه پورسانت</label>
+   <select id="commissionBasis">
+    <option value="delivered">فقط سفارش‌های تحویل‌شده</option>
+    <option value="all">تمام سفارش‌های غیرلغوشده</option>
+   </select>
+  </div>
+  <button class="btn" onclick="saveFinanceSettings()">ذخیره تنظیمات پورسانت</button>
+  <p class="muted">درصد پیش‌فرض صفر است. تا زمانی که درصدی وارد نکنید، پورسانتی محاسبه نمی‌شود.</p>
+ </div>
+ <div class="card">
+  <h2>گزارش محاسبه پورسانت</h2>
+  <div class="grid">
+   <div class="field"><label>از تاریخ</label><input type="date" id="commissionFrom"></div>
+   <div class="field"><label>تا تاریخ</label><input type="date" id="commissionTo"></div>
+  </div>
+  <button class="btn secondary" onclick="renderCommission()">محاسبه پورسانت</button>
+  <hr>
+  <div class="total-row"><span>مبنای فروش</span><b id="commissionBase">۰ تومان</b></div>
+  <div class="total-row"><span>درصد پورسانت</span><b id="commissionRateView">۰٪</b></div>
+  <div class="total-row"><span>پورسانت محاسبه‌شده</span><b id="commissionTotal">۰ تومان</b></div>
+  <div class="total-row"><span>پرداخت‌شده</span><b id="commissionPaid">۰ تومان</b></div>
+  <div class="total-row"><span>مانده پورسانت</span><b id="commissionRemain">۰ تومان</b></div>
+  <div id="commissionDetails"></div>
+ </div>
+ <div class="card">
+  <h2>ثبت پرداخت پورسانت</h2>
+  <div class="grid">
+   <div class="field"><label>تاریخ پرداخت</label><input type="date" id="cpDate"></div>
+   <div class="field"><label>مبلغ پرداختی (تومان)</label><input type="number" id="cpAmount" min="1"></div>
+  </div>
+  <div class="field"><label>توضیحات</label><textarea id="cpNote"></textarea></div>
+  <button class="btn" onclick="saveCommissionPayment()">ثبت پرداخت پورسانت</button>
+  <hr><h3>سوابق پرداخت پورسانت</h3><div id="commissionPayments"></div>
+ </div>
+</section>
+
 <section class="page" id="history">
- <div class="card"><h2>سوابق سفارش‌ها</h2><input id="historySearch" placeholder="جستجوی مشتری یا سفارش..." oninput="renderHistory()"><div id="orderHistory"></div></div>
+ <div class="card"><h2>سوابق سفارش‌ها</h2><input id="historySearch" placeholder="جستجوی مشتری..." oninput="renderHistory()"><div id="orderHistory"></div></div>
  <div class="card"><h2>سوابق ویزیت‌ها</h2><div id="visitHistory"></div></div>
 </section>
 
@@ -220,8 +275,8 @@ footer{text-align:center;color:#91a098;font-size:10px;padding:20px}
   <div class="stats">
    <div class="stat"><b id="rToday">۰</b><span>فروش امروز</span></div>
    <div class="stat"><b id="rMonth">۰</b><span>فروش ماه</span></div>
-   <div class="stat"><b id="rPaid">۰</b><span>دریافتی کل</span></div>
-   <div class="stat"><b id="rRemain">۰</b><span>مانده کل</span></div>
+   <div class="stat"><b id="rPaid">۰</b><span>دریافتی خالص</span></div>
+   <div class="stat"><b id="rRemain">۰</b><span>مانده بدهکاری</span></div>
   </div>
   <div id="statusReport"></div>
  </div>
@@ -232,39 +287,50 @@ footer{text-align:center;color:#91a098;font-size:10px;padding:20px}
 <section class="page" id="backup">
  <div class="card">
   <h2>پشتیبان‌گیری از اطلاعات</h2>
-  <p class="muted">از اطلاعات مشتریان، ویزیت‌ها، سفارش‌ها و بانک کالا یک نسخه متنی تهیه کنید. این اطلاعات ممکن است محرمانه باشند؛ متن پشتیبان را در اختیار افراد دیگر قرار ندهید.</p>
+  <p class="muted">پشتیبان شامل مشتریان، ویزیت‌ها، سفارش‌ها، کالاها، تراکنش‌های مالی، تنظیمات و پرداخت‌های پورسانت است. متن پشتیبان محرمانه است.</p>
   <button class="btn" onclick="createBackup()">ساخت نسخه پشتیبان</button>
   <div class="field" style="margin-top:12px"><label>متن پشتیبان</label><textarea id="backupText" rows="9" placeholder="پس از ساخت پشتیبان، متن اینجا نمایش داده می‌شود."></textarea></div>
   <button class="btn secondary" onclick="copyBackup()">کپی متن پشتیبان</button>
  </div>
  <div class="card">
   <h2>بازیابی اطلاعات</h2>
-  <p class="muted">متن پشتیبان معتبر را در کادر زیر وارد کنید. بازیابی اطلاعات فعلی را با اطلاعات نسخه پشتیبان جایگزین می‌کند؛ پیش از ادامه از اطلاعات فعلی پشتیبان بگیرید.</p>
-  <div class="field"><textarea id="restoreText" rows="8" placeholder="متن کامل پشتیبان JSON را اینجا قرار دهید"></textarea></div>
+  <p class="muted">بازیابی، اطلاعات فعلی را با اطلاعات نسخه پشتیبان جایگزین می‌کند. قبل از ادامه، از اطلاعات فعلی نسخه پشتیبان بگیرید. پشتیبان نسخه ۰.۹ نیز پذیرفته می‌شود.</p>
+  <div class="field"><textarea id="restoreText" rows="8" placeholder="متن کامل پشتیبان JSON را وارد کنید"></textarea></div>
   <button class="btn warning" onclick="restoreBackup()">بررسی و بازیابی پشتیبان</button>
  </div>
  <div class="card">
   <h2>وضعیت ذخیره‌سازی</h2>
-  <p class="muted">اطلاعات این نسخه در حافظه مرورگر همین دستگاه و همین دامنه ذخیره می‌شود. هنوز به سرور یا حساب کاربری ایتا متصل نیست. پاک شدن داده‌های مرورگر یا تغییر دستگاه می‌تواند باعث از دست رفتن اطلاعات شود.</p>
+  <p class="muted">اطلاعات در حافظه مرورگر همین دستگاه و همین دامنه ذخیره می‌شود. این نسخه هنوز به سرور یا حساب کاربری ایتا متصل نیست. برای استفاده روی دستگاه دیگر باید پشتیبان تهیه و بازیابی شود.</p>
  </div>
 </section>
 </main>
-<footer>ویزیت‌یار نسخه آزمایشی ۰.۹</footer>
+<footer>ویزیت‌یار نسخه آزمایشی ۱.۰</footer>
 
 <script>
 "use strict";
+
 const KEYS={
  customers:"visityar_demo_customers_v1",
  visits:"visityar_demo_visits_v2",
  orders:"visityar_demo_orders_v2",
- products:"visityar_demo_products_v1"
+ products:"visityar_demo_products_v1",
+ transactions:"visityar_demo_transactions_v1",
+ settings:"visityar_demo_finance_settings_v1",
+ commissionPayments:"visityar_demo_commission_payments_v1",
+ migrated:"visityar_finance_migrated_v1"
 };
-let customers=[],visits=[],orders=[],products=[];
+
+let customers=[],visits=[],orders=[],products=[],transactions=[],commissionPayments=[];
+let financeSettings={rate:0,basis:"delivered"};
 let profileId=null,orderLineCounter=0;
 
 function read(key){
  try{const x=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(x)?x:[]}
  catch(e){return []}
+}
+function readObject(key,def){
+ try{const x=JSON.parse(localStorage.getItem(key)||"null");return x&&typeof x==="object"&&!Array.isArray(x)?x:def}
+ catch(e){return def}
 }
 function persist(){
  try{
@@ -272,29 +338,29 @@ function persist(){
   localStorage.setItem(KEYS.visits,JSON.stringify(visits));
   localStorage.setItem(KEYS.orders,JSON.stringify(orders));
   localStorage.setItem(KEYS.products,JSON.stringify(products));
- }catch(e){alert("ذخیره اطلاعات انجام نشد. ممکن است فضای ذخیره‌سازی مرورگر کافی نباشد.");}
+  localStorage.setItem(KEYS.transactions,JSON.stringify(transactions));
+  localStorage.setItem(KEYS.settings,JSON.stringify(financeSettings));
+  localStorage.setItem(KEYS.commissionPayments,JSON.stringify(commissionPayments));
+ }catch(e){alert("ذخیره اطلاعات انجام نشد. فضای ذخیره‌سازی مرورگر را بررسی کنید.");}
 }
 function uid(){return "id_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8)}
-function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function today(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
 function money(n){return Math.round(Number(n)||0).toLocaleString("fa-IR")+" تومان"}
 function num(n){return Math.max(0,Number(n)||0)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function customerName(id){return customers.find(c=>c.id===id)?.name||"مشتری حذف‌شده"}
 function normalizeCustomer(c){
- return {...c,
-  id:c.id||uid(),name:c.name||"",type:c.type||"",phone:c.phone||"",
-  phone2:c.phone2||"",buyerName:c.buyerName||"",
-  status:c.status||"فعال",region:c.region||"",area:c.area||"",
-  address:c.address||"",note:c.note||"",lostReason:c.lostReason||"",
-  createdAt:c.createdAt||new Date().toISOString()
- };
+ return {...c,id:c.id||uid(),name:c.name||"",type:c.type||"",phone:c.phone||"",
+ phone2:c.phone2||"",buyerName:c.buyerName||"",status:c.status||"فعال",
+ region:c.region||"",area:c.area||"",address:c.address||"",note:c.note||"",
+ lostReason:c.lostReason||"",createdAt:c.createdAt||new Date().toISOString()};
 }
 function orderItems(o){
  if(Array.isArray(o.items)&&o.items.length)return o.items;
- if(o.product||o.productName)return [{
-  productId:o.productId||"",name:o.product||o.productName||"کالای قدیمی",
-  quantity:num(o.quantity),unit:o.unit||"عدد",unitPrice:num(o.unitPrice||o.price)
- }];
+ if(o.product||o.productName)return [{productId:o.productId||"",name:o.product||o.productName||"کالای قدیمی",quantity:num(o.quantity),unit:o.unit||"عدد",unitPrice:num(o.unitPrice||o.price)}];
  return [];
 }
 function orderSubtotal(o){
@@ -311,11 +377,10 @@ function orderRemaining(o){
  if(o.remaining!==undefined)return num(o.remaining);
  return Math.max(0,orderFinal(o)-orderPaid(o));
 }
-function validDate(s){return s||""}
-function customerSales(id){
- return orders.filter(o=>o.customerId===id&&o.status!=="لغو شده")
- .reduce((s,o)=>s+orderFinal(o),0);
-}
+function validDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||"")}
+function formatDate(s){return s?esc(s):"ثبت نشده"}
+function validOrders(){return orders.filter(o=>o.status!=="لغو شده")}
+function customerSales(id){return orders.filter(o=>o.customerId===id&&o.status!=="لغو شده").reduce((s,o)=>s+orderFinal(o),0)}
 function lastVisit(id){
  const a=visits.filter(v=>v.customerId===id).map(v=>v.date||v.createdAt||"").filter(Boolean).sort();
  return a[a.length-1]||"ثبت نشده";
@@ -324,11 +389,57 @@ function lastPurchase(id){
  const a=orders.filter(o=>o.customerId===id&&o.status!=="لغو شده").map(o=>o.date||o.createdAt||"").filter(Boolean).sort();
  return a[a.length-1]||"ثبت نشده";
 }
-function formatDate(s){if(!s)return "ثبت نشده";return esc(s)}
-function renderAll(){
- renderDashboard();renderCustomers();renderVisits();renderProducts();renderCustomerSelects();
- renderHistory();renderReports();renderProfileIfOpen();updateOrderTotals();
+
+/* مهاجرت یک‌باره مبالغ پرداختی سفارش‌های قدیمی به دفتر تراکنش */
+function migrateLegacyPayments(){
+ if(localStorage.getItem(KEYS.migrated)==="1")return;
+ const existing=new Set(transactions.map(t=>t.id));
+ orders.forEach(o=>{
+  const amount=orderPaid(o);
+  const id="legacy_paid_"+o.id;
+  if(amount>0&&!existing.has(id)){
+   transactions.push({
+    id,customerId:o.customerId,type:"دریافت",amount,
+    date:validDate(o.date)?o.date:today(),
+    method:"ثبت پرداخت قدیمی",
+    reference:"مهاجرت خودکار از سفارش نسخه قبل",
+    note:"پرداخت اولیه سفارش قدیمی؛ برای جلوگیری از دوباره‌شماری منتقل شده است.",
+    orderId:o.id,legacy:true,createdAt:new Date().toISOString()
+   });
+  }
+ });
+ localStorage.setItem(KEYS.migrated,"1");
 }
+
+/* محاسبات حساب مشتری */
+function customerTransactions(id){return transactions.filter(t=>t.customerId===id)}
+function transactionNet(t){return t.type==="پرداخت"?num(t.amount):-num(t.amount)}
+function customerReceived(id){
+ return customerTransactions(id).filter(t=>t.type==="دریافت").reduce((s,t)=>s+num(t.amount),0);
+}
+function customerRefunded(id){
+ return customerTransactions(id).filter(t=>t.type==="پرداخت").reduce((s,t)=>s+num(t.amount),0);
+}
+function customerBalance(id){
+ const sales=orders.filter(o=>o.customerId===id&&o.status!=="لغو شده").reduce((s,o)=>s+orderFinal(o),0);
+ return sales-customerReceived(id)+customerRefunded(id);
+}
+function totalBalance(){
+ return customers.reduce((s,c)=>s+customerBalance(c.id),0)+
+ orders.filter(o=>!customers.some(c=>c.id===o.customerId)&&o.status!=="لغو شده")
+ .reduce((s,o)=>s+orderFinal(o),0);
+}
+function customerOrderPaid(id,orderId){
+ return transactions.filter(t=>t.customerId===id&&t.orderId===orderId)
+ .reduce((s,t)=>s+(t.type==="دریافت"?num(t.amount):-num(t.amount)),0);
+}
+function orderReceived(o){
+ const linked=transactions.filter(t=>t.orderId===o.id);
+ if(linked.length)return linked.reduce((s,t)=>s+(t.type==="دریافت"?num(t.amount):-num(t.amount)),0);
+ return orderPaid(o);
+}
+function orderBalance(o){return orderFinal(o)-orderReceived(o)}
+
 function navigate(page){
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
@@ -337,25 +448,35 @@ function navigate(page){
 document.getElementById("tabs").addEventListener("click",e=>{
  const b=e.target.closest("button[data-page]");if(b)navigate(b.dataset.page);
 });
+
+function renderAll(){
+ renderDashboard();renderCustomers();renderVisits();renderProducts();
+ renderCustomerSelects();renderHistory();renderReports();renderFinance();
+ renderCommission();renderProfileIfOpen();updateOrderTotals();
+}
 function renderDashboard(){
  document.getElementById("sCustomers").textContent=customers.length.toLocaleString("fa-IR");
  document.getElementById("sVisits").textContent=visits.length.toLocaleString("fa-IR");
  document.getElementById("sOrders").textContent=orders.length.toLocaleString("fa-IR");
- const valid=orders.filter(o=>o.status!=="لغو شده");
- const sales=valid.reduce((s,o)=>s+orderFinal(o),0);
- const paid=valid.reduce((s,o)=>s+orderPaid(o),0);
- const remain=valid.reduce((s,o)=>s+orderRemaining(o),0);
+ const valid=validOrders(),sales=valid.reduce((s,o)=>s+orderFinal(o),0);
+ const received=transactions.filter(t=>t.type==="دریافت").reduce((s,t)=>s+num(t.amount),0);
+ const refunded=transactions.filter(t=>t.type==="پرداخت").reduce((s,t)=>s+num(t.amount),0);
  document.getElementById("sSales").textContent=money(sales);
  const t=today(),m=t.slice(0,7);
  document.getElementById("todaySales").textContent=money(valid.filter(o=>o.date===t).reduce((s,o)=>s+orderFinal(o),0));
  document.getElementById("monthSales").textContent=money(valid.filter(o=>(o.date||"").startsWith(m)).reduce((s,o)=>s+orderFinal(o),0));
- document.getElementById("paidSales").textContent=money(paid);
- document.getElementById("remainingSales").textContent=money(remain);
+ document.getElementById("paidSales").textContent=money(received-refunded);
+ const bal=customers.reduce((s,c)=>s+customerBalance(c.id),0);
+ document.getElementById("remainingSales").textContent=money(Math.max(0,bal));
+ document.getElementById("creditSales").textContent=money(Math.max(0,-bal));
  const due=visits.filter(v=>v.followup&&v.followup<=t).sort((a,b)=>a.followup.localeCompare(b.followup));
- document.getElementById("homeFollowups").innerHTML=due.length?due.map(v=>`<div class="item"><b>${esc(customerName(v.customerId))}</b><div class="muted">تاریخ پیگیری: ${formatDate(v.followup)} | ${esc(v.result||"")}</div><div class="actions"><button class="btn secondary small" onclick="openProfile('${v.customerId}')">پرونده مشتری</button></div></div>`).join(""):'<div class="empty">پیگیری سررسیدشده‌ای وجود ندارد.</div>';
+ document.getElementById("homeFollowups").innerHTML=due.length?due.map(v=>`<div class="item"><b>${esc(customerName(v.customerId))}</b><div class="muted">پیگیری: ${formatDate(v.followup)} | ${esc(v.result||"")}</div><button class="btn secondary small" onclick="openProfile('${v.customerId}')">پرونده مشتری</button></div>`).join(""):'<div class="empty">پیگیری سررسیدشده‌ای وجود ندارد.</div>';
  const recent=[...orders].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,4);
  document.getElementById("homeOrders").innerHTML=recent.length?recent.map(o=>`<div class="item"><b>${esc(customerName(o.customerId))}</b><div class="muted">${formatDate(o.date)} · ${money(orderFinal(o))}</div></div>`).join(""):'<div class="empty">هنوز سفارشی ثبت نشده است.</div>';
+ const debtors=customers.map(c=>({c,b:customerBalance(c.id)})).filter(x=>x.b>0).sort((a,b)=>b.b-a.b).slice(0,5);
+ document.getElementById("homeDebtors").innerHTML=debtors.length?debtors.map(x=>`<div class="total-row"><span>${esc(x.c.name)}</span><b>${money(x.b)}</b></div>`).join(""):'<div class="empty">مشتری بدهکاری وجود ندارد.</div>';
 }
+
 function resetCustomerForm(){
  ["customerEditId","cName","cType","cPhone","cPhone2","cBuyer","cRegion","cArea","cAddress","cLostReason","cNote"].forEach(id=>document.getElementById(id).value="");
  document.getElementById("cStatus").value="فعال";
@@ -366,6 +487,7 @@ function resetCustomerForm(){
 }
 function updateLostReason(){document.getElementById("lostReasonWrap").classList.toggle("hidden",document.getElementById("cStatus").value!=="غیرفعال")}
 document.getElementById("cStatus").addEventListener("change",updateLostReason);
+
 function saveCustomer(){
  const id=document.getElementById("customerEditId").value;
  const name=document.getElementById("cName").value.trim();
@@ -399,8 +521,9 @@ function editCustomer(id){
  updateLostReason();navigate("customers");window.scrollTo(0,0);
 }
 function deleteCustomer(id){
- if(!confirm("مشتری حذف شود؟ سوابق ویزیت و سفارش این مشتری نیز حذف نخواهد شد، اما نام مشتری در سوابق به صورت مشتری حذف‌شده نمایش داده می‌شود."))return;
- customers=customers.filter(c=>c.id!==id);persist();if(profileId===id)closeProfile();renderAll();
+ if(!confirm("مشتری حذف شود؟ سوابق ویزیت، سفارش و تراکنش‌های مالی حذف نخواهند شد."))return;
+ customers=customers.filter(c=>c.id!==id);persist();
+ if(profileId===id)closeProfile();renderAll();
 }
 function renderCustomers(){
  const q=(document.getElementById("customerSearch").value||"").trim().toLowerCase();
@@ -409,8 +532,8 @@ function renderCustomers(){
  const regions=[...new Set(customers.map(c=>c.region).filter(Boolean))].sort();
  const ft=document.getElementById("filterType"),fr=document.getElementById("filterRegion");
  const oldT=ft.value,oldR=fr.value;
- ft.innerHTML='<option value="">همه صنف‌ها</option>'+types.map(x=>`<option>${esc(x)}</option>`).join("");
- fr.innerHTML='<option value="">همه مناطق</option>'+regions.map(x=>`<option>${esc(x)}</option>`).join("");
+ ft.innerHTML='<option value="">همه صنف‌ها</option>'+types.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+ fr.innerHTML='<option value="">همه مناطق</option>'+regions.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
  if(types.includes(oldT))ft.value=oldT;if(regions.includes(oldR))fr.value=oldR;
  let arr=customers.filter(c=>(!q||[c.name,c.type,c.phone,c.phone2,c.buyerName,c.region,c.area,c.address].join(" ").toLowerCase().includes(q))&&(!type||c.type===type)&&(!status||c.status===status)&&(!region||c.region===region));
  const sort=document.getElementById("sortCustomers").value;
@@ -421,24 +544,21 @@ function renderCustomers(){
  <div class="item">
   <div class="item-top"><div><div class="item-title">${esc(c.name)}</div><span class="tag">${esc(c.type||"بدون صنف")}</span><span class="tag ${c.status==="فعال"?"green":c.status==="غیرفعال"?"red":"orange"}">${esc(c.status)}</span></div><b>${money(customerSales(c.id))}</b></div>
   <div class="muted">تلفن: ${esc(c.phone||"—")} ${c.phone2?" | تلفن دوم: "+esc(c.phone2):""}</div>
-  ${c.buyerName?`<div class="muted">مسئول خرید: ${esc(c.buyerName)}</div>`:""}
-  <div class="muted">منطقه: ${esc(c.region||"—")} · محدوده: ${esc(c.area||"—")}</div>
+  <div class="muted">مسئول خرید: ${esc(c.buyerName||"—")} · منطقه: ${esc(c.region||"—")} · محدوده: ${esc(c.area||"—")}</div>
   <div class="muted">آخرین ویزیت: ${formatDate(lastVisit(c.id))} · آخرین خرید: ${formatDate(lastPurchase(c.id))}</div>
-  <div class="actions">
-   <button class="btn small" onclick="openProfile('${c.id}')">پرونده</button>
-   <button class="btn secondary small" onclick="editCustomer('${c.id}')">ویرایش</button>
-   <button class="btn danger small" onclick="deleteCustomer('${c.id}')">حذف</button>
-  </div>
+  <div class="muted">مانده حساب: ${money(customerBalance(c.id))}</div>
+  <div class="actions"><button class="btn small" onclick="openProfile('${c.id}')">پرونده</button><button class="btn secondary small" onclick="editCustomer('${c.id}')">ویرایش</button><button class="btn danger small" onclick="deleteCustomer('${c.id}')">حذف</button></div>
  </div>`).join(""):'<div class="empty">مشتری‌ای با این مشخصات پیدا نشد.</div>';
 }
 function openProfile(id){profileId=id;document.getElementById("customerProfile").classList.remove("hidden");renderProfileIfOpen();navigate("customers");document.getElementById("customerProfile").scrollIntoView({behavior:"smooth"})}
 function closeProfile(){profileId=null;document.getElementById("customerProfile").classList.add("hidden")}
 function renderProfileIfOpen(){
- if(!profileId)return;const c=customers.find(x=>x.id===profileId);if(!c){closeProfile();return}
+ if(!profileId)return;
+ const c=customers.find(x=>x.id===profileId);if(!c){closeProfile();return}
  const cv=visits.filter(v=>v.customerId===c.id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
  const co=orders.filter(o=>o.customerId===c.id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
- const total=customerSales(c.id),paid=co.filter(o=>o.status!=="لغو شده").reduce((s,o)=>s+orderPaid(o),0);
- const remain=co.filter(o=>o.status!=="لغو شده").reduce((s,o)=>s+orderRemaining(o),0);
+ const ct=customerTransactions(c.id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ const bal=customerBalance(c.id);
  document.getElementById("customerProfileContent").innerHTML=`
  <h3>${esc(c.name)}</h3><span class="tag">${esc(c.status)}</span>
  <p class="muted">صنف: ${esc(c.type||"—")} · تلفن: ${esc(c.phone||"—")} · تلفن دوم: ${esc(c.phone2||"—")}</p>
@@ -446,24 +566,38 @@ function renderProfileIfOpen(){
  <p class="muted">آدرس: ${esc(c.address||"—")}</p>
  ${c.lostReason?`<p class="muted">علت غیرفعال شدن: ${esc(c.lostReason)}</p>`:""}
  <p class="muted">یادداشت: ${esc(c.note||"—")}</p>
- <hr><div class="total-row"><span>مجموع خرید</span><b>${money(total)}</b></div>
- <div class="total-row"><span>پرداختی</span><b>${money(paid)}</b></div>
- <div class="total-row"><span>مانده</span><b>${money(remain)}</b></div>
+ <hr><div class="total-row"><span>مجموع خرید</span><b>${money(customerSales(c.id))}</b></div>
+ <div class="total-row"><span>مجموع دریافتی</span><b>${money(customerReceived(c.id))}</b></div>
+ <div class="total-row"><span>مجموع برگشت وجه</span><b>${money(customerRefunded(c.id))}</b></div>
+ <div class="total-row"><span>مانده حساب</span><b>${money(bal)}</b></div>
+ <div class="muted">${bal>0?"این مشتری بدهکار است.":bal<0?"این مشتری بستانکار است.":"حساب مشتری تسویه است."}</div>
  <div class="total-row"><span>آخرین ویزیت</span><b>${formatDate(lastVisit(c.id))}</b></div>
  <div class="total-row"><span>آخرین خرید</span><b>${formatDate(lastPurchase(c.id))}</b></div>
- <div class="actions"><button class="btn secondary small" onclick="editCustomer('${c.id}')">ویرایش مشتری</button><button class="btn small" onclick="navigate('visits');document.getElementById('vCustomer').value='${c.id}'">ثبت ویزیت</button><button class="btn small" onclick="navigate('orders');document.getElementById('oCustomer').value='${c.id}'">ثبت سفارش</button></div>
+ <div class="actions">
+ <button class="btn secondary small" onclick="editCustomer('${c.id}')">ویرایش مشتری</button>
+ <button class="btn small" onclick="navigate('visits');document.getElementById('vCustomer').value='${c.id}'">ثبت ویزیت</button>
+ <button class="btn small" onclick="navigate('orders');document.getElementById('oCustomer').value='${c.id}'">ثبت سفارش</button>
+ <button class="btn small" onclick="navigate('finance');document.getElementById('tCustomer').value='${c.id}'">ثبت دریافت / پرداخت</button>
+ </div>
+ <hr><h3>گردش حساب مشتری</h3>
+ ${ct.length?ct.map(t=>`<div class="item"><b>${esc(t.type)} · ${money(t.amount)}</b><div class="muted">${formatDate(t.date)} · ${esc(t.method||"")} ${t.legacy?"· پرداخت قدیمی":""}</div><div class="muted">${esc(t.reference||"")} ${esc(t.note||"")}</div></div>`).join(""):'<div class="empty">تراکنشی ثبت نشده است.</div>'}
  <hr><h3>تاریخچه سفارش‌ها</h3>
- ${co.length?co.map(o=>`<div class="item"><b>${formatDate(o.date)} · ${money(orderFinal(o))}</b><div class="muted">${esc(o.status||"ثبت شده")} · پرداختی ${money(orderPaid(o))} · مانده ${money(orderRemaining(o))}</div>${orderItems(o).map(i=>`<div class="muted">${esc(i.name)} — ${num(i.quantity)} ${esc(i.unit||"")} × ${money(i.unitPrice)}</div>`).join("")}</div>`).join(""):'<div class="empty">سفارشی ثبت نشده است.</div>'}
+ ${co.length?co.map(o=>`<div class="item"><b>${formatDate(o.date)} · ${money(orderFinal(o))}</b><div class="muted">${esc(o.status||"ثبت شده")} · پرداختی ${money(orderReceived(o))} · مانده ${money(orderBalance(o))}</div>${orderItems(o).map(i=>`<div class="muted">${esc(i.name)} — ${num(i.quantity)} ${esc(i.unit||"")} × ${money(i.unitPrice)}</div>`).join("")}</div>`).join(""):'<div class="empty">سفارشی ثبت نشده است.</div>'}
  <hr><h3>تاریخچه ویزیت‌ها</h3>
  ${cv.length?cv.map(v=>`<div class="item"><b>${formatDate(v.date)} · ${esc(v.result||"")}</b><div class="muted">${esc(v.note||"بدون یادداشت")}</div><div class="muted">پیگیری: ${formatDate(v.followup)}</div></div>`).join(""):'<div class="empty">ویزیتی ثبت نشده است.</div>'}`;
 }
 function renderCustomerSelects(){
  const options='<option value="">انتخاب مشتری</option>'+customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${c.phone?" - "+esc(c.phone):""}</option>`).join("");
- ["vCustomer","oCustomer"].forEach(id=>{const el=document.getElementById(id),old=el.value;el.innerHTML=options;if(customers.some(c=>c.id===old))el.value=old});
+ ["vCustomer","oCustomer","tCustomer"].forEach(id=>{
+  const el=document.getElementById(id),old=el.value;el.innerHTML=options;
+  if(customers.some(c=>c.id===old))el.value=old;
+ });
 }
 function saveVisit(){
- const customerId=document.getElementById("vCustomer").value;if(!customerId){alert("ابتدا مشتری را انتخاب کنید.");return}
+ const customerId=document.getElementById("vCustomer").value;
+ if(!customerId){alert("ابتدا مشتری را انتخاب کنید.");return}
  const date=document.getElementById("vDate").value||today();
+ if(!validDate(date)){alert("تاریخ ویزیت معتبر نیست.");return}
  visits.unshift({id:uid(),customerId,date,result:document.getElementById("vResult").value,note:document.getElementById("vNote").value.trim(),followup:document.getElementById("vFollowup").value,createdAt:new Date().toISOString()});
  persist();document.getElementById("vNote").value="";document.getElementById("vFollowup").value="";renderAll();alert("ویزیت ثبت شد.");
 }
@@ -472,6 +606,7 @@ function renderVisits(){
  document.getElementById("visitList").innerHTML=arr.length?arr.map(v=>`<div class="item"><b>${esc(customerName(v.customerId))}</b><div class="muted">${formatDate(v.date)} · ${esc(v.result||"")}</div><div>${esc(v.note||"")}</div><div class="muted">پیگیری: ${formatDate(v.followup)}</div><div class="actions"><button class="btn secondary small" onclick="openProfile('${v.customerId}')">پرونده مشتری</button><button class="btn danger small" onclick="deleteVisit('${v.id}')">حذف ویزیت</button></div></div>`).join(""):'<div class="empty">هنوز ویزیتی ثبت نشده است.</div>';
 }
 function deleteVisit(id){if(!confirm("این ویزیت حذف شود؟"))return;visits=visits.filter(v=>v.id!==id);persist();renderAll()}
+
 function resetProductForm(){
  ["productEditId","pName","pCode","pCategory","pPrice","pNote"].forEach(id=>document.getElementById(id).value="");
  document.getElementById("pUnit").value="عدد";document.getElementById("productFormTitle").textContent="ثبت کالا در بانک کالا";document.getElementById("saveProductBtn").textContent="ثبت کالا";document.getElementById("cancelProductEdit").classList.add("hidden");
@@ -489,7 +624,7 @@ function editProduct(id){
  document.getElementById("productEditId").value=id;
  const m={pName:"name",pCode:"code",pCategory:"category",pUnit:"unit",pPrice:"price",pNote:"note"};
  Object.entries(m).forEach(([a,b])=>document.getElementById(a).value=p[b]??"");
- document.getElementById("productFormTitle").textContent="ویرایش کالا";document.getElementById("saveProductBtn").textContent="ذخیره تغییرات";document.getElementById("cancelProductEdit").classList.remove("hidden");window.scrollTo(0,0);
+ document.getElementById("productFormTitle").textContent="ویرایش کالا";document.getElementById("saveProductBtn").textContent="ذخیره تغییرات";document.getElementById("cancelProductEdit").classList.remove("hidden");
 }
 function deleteProduct(id){if(!confirm("این کالا از بانک کالا حذف شود؟ سفارش‌های قبلی دست‌نخورده باقی می‌مانند."))return;products=products.filter(p=>p.id!==id);persist();renderAll()}
 function renderProducts(){
@@ -497,6 +632,7 @@ function renderProducts(){
  const arr=products.filter(p=>[p.name,p.code,p.category].join(" ").toLowerCase().includes(q));
  document.getElementById("productList").innerHTML=arr.length?arr.map(p=>`<div class="item"><div class="item-top"><b>${esc(p.name)}</b><b>${money(p.price)}</b></div><div class="muted">کد: ${esc(p.code||"—")} · دسته: ${esc(p.category||"—")} · واحد: ${esc(p.unit||"عدد")}</div><div class="muted">${esc(p.note||"")}</div><div class="actions"><button class="btn secondary small" onclick="editProduct('${p.id}')">ویرایش</button><button class="btn danger small" onclick="deleteProduct('${p.id}')">حذف</button></div></div>`).join(""):'<div class="empty">کالایی ثبت نشده است.</div>';
 }
+
 function addOrderLine(productId="",quantity=1,price=null,name="",unit=""){
  const id=++orderLineCounter;
  const opts='<option value="">ورود دستی کالا</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
@@ -535,59 +671,204 @@ function saveOrder(){
  const subtotal=items.reduce((s,i)=>s+i.quantity*i.unitPrice,0),discount=num(document.getElementById("oDiscount").value);
  if(discount>subtotal){alert("تخفیف نمی‌تواند بیشتر از جمع اقلام باشد.");return}
  const finalTotal=subtotal-discount,paid=num(document.getElementById("oPaid").value);
- if(paid>finalTotal&&!confirm("مبلغ پرداختی بیشتر از مبلغ نهایی است. ادامه می‌دهید؟"))return;
- orders.unshift({id:uid(),customerId,date:document.getElementById("oDate").value||today(),status:document.getElementById("oStatus").value,items,subtotal,discount,finalTotal,total:finalTotal,paid,remaining:Math.max(0,finalTotal-paid),note:document.getElementById("oNote").value.trim(),createdAt:new Date().toISOString()});
- persist();document.getElementById("orderLines").innerHTML="";document.getElementById("oDiscount").value="0";document.getElementById("oPaid").value="0";document.getElementById("oNote").value="";addOrderLine();renderAll();alert("سفارش ثبت شد.");
+ if(paid>finalTotal){alert("مبلغ پرداختی نمی‌تواند بیشتر از مبلغ نهایی سفارش باشد. دریافت اضافه را از دفتر مالی ثبت کنید.");return}
+ const id=uid(),date=document.getElementById("oDate").value||today();
+ if(!validDate(date)){alert("تاریخ سفارش معتبر نیست.");return}
+ const order={id,customerId,date,status:document.getElementById("oStatus").value,items,subtotal,discount,finalTotal,total:finalTotal,paid,remaining:Math.max(0,finalTotal-paid),note:document.getElementById("oNote").value.trim(),createdAt:new Date().toISOString()};
+ orders.unshift(order);
+ if(paid>0)transactions.unshift({id:uid(),customerId,type:"دریافت",amount:paid,date,method:"پرداخت اولیه سفارش",reference:"سفارش "+id,note:"پرداخت اولیه هنگام ثبت سفارش",orderId:id,createdAt:new Date().toISOString()});
+ persist();
+ document.getElementById("orderLines").innerHTML="";document.getElementById("oDiscount").value="0";document.getElementById("oPaid").value="0";document.getElementById("oNote").value="";
+ addOrderLine();renderAll();alert("سفارش ثبت شد.");
 }
-function deleteOrder(id){if(!confirm("این سفارش حذف شود؟"))return;orders=orders.filter(o=>o.id!==id);persist();renderAll()}
+function deleteOrder(id){
+ if(!confirm("این سفارش حذف شود؟ تراکنش‌های مالی آن حذف نمی‌شوند و در حساب مشتری باقی می‌مانند."))return;
+ orders=orders.filter(o=>o.id!==id);persist();renderAll();
+}
+
+function saveTransaction(){
+ const customerId=document.getElementById("tCustomer").value;
+ const amount=Number(document.getElementById("tAmount").value);
+ const date=document.getElementById("tDate").value||today();
+ if(!customerId){alert("مشتری را انتخاب کنید.");return}
+ if(!Number.isFinite(amount)||amount<=0){alert("مبلغ باید بیشتر از صفر باشد.");return}
+ if(!validDate(date)){alert("تاریخ تراکنش معتبر نیست.");return}
+ transactions.unshift({
+  id:uid(),customerId,type:document.getElementById("tType").value,amount,
+  date,method:document.getElementById("tMethod").value,
+  reference:document.getElementById("tReference").value.trim(),
+  note:document.getElementById("tNote").value.trim(),
+  createdAt:new Date().toISOString()
+ });
+ persist();
+ document.getElementById("tAmount").value="";document.getElementById("tReference").value="";document.getElementById("tNote").value="";
+ renderAll();alert("تراکنش مالی ثبت شد.");
+}
+function deleteTransaction(id){
+ const t=transactions.find(x=>x.id===id);if(!t)return;
+ if(t.legacy){alert("تراکنش مهاجرت‌یافته مربوط به پرداخت سفارش قدیمی است و از این قسمت حذف نمی‌شود.");return}
+ if(!confirm("این تراکنش حذف شود؟ مانده حساب مشتری دوباره محاسبه خواهد شد."))return;
+ transactions=transactions.filter(x=>x.id!==id);persist();renderAll();
+}
+function renderFinance(){
+ const balances=customers.map(c=>({c,b:customerBalance(c.id)}));
+ const debt=balances.filter(x=>x.b>0).reduce((s,x)=>s+x.b,0);
+ const credit=balances.filter(x=>x.b<0).reduce((s,x)=>s+Math.abs(x.b),0);
+ const received=transactions.filter(t=>t.type==="دریافت").reduce((s,t)=>s+num(t.amount),0);
+ const refunded=transactions.filter(t=>t.type==="پرداخت").reduce((s,t)=>s+num(t.amount),0);
+ document.getElementById("fReceivable").textContent=money(debt);
+ document.getElementById("fCredit").textContent=money(credit);
+ document.getElementById("fReceived").textContent=money(received-refunded);
+ document.getElementById("fTransactions").textContent=transactions.length.toLocaleString("fa-IR");
+ const debtors=balances.filter(x=>x.b>0).sort((a,b)=>b.b-a.b);
+ document.getElementById("debtorList").innerHTML=debtors.length?debtors.map(x=>`<div class="item"><div class="item-top"><b>${esc(x.c.name)}</b><b>${money(x.b)}</b></div><div class="muted">${esc(x.c.phone||"بدون شماره تماس")}</div><button class="btn secondary small" onclick="openProfile('${x.c.id}')">مشاهده پرونده و حساب</button></div>`).join(""):'<div class="empty">در حال حاضر مشتری بدهکاری وجود ندارد.</div>';
+ const q=(document.getElementById("transactionSearch").value||"").toLowerCase();
+ const arr=[...transactions].filter(t=>customerName(t.customerId).toLowerCase().includes(q)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ document.getElementById("transactionList").innerHTML=arr.length?arr.map(t=>`<div class="item"><div class="item-top"><b>${esc(customerName(t.customerId))}</b><b class="${t.type==="دریافت"?"":"tag red"}">${t.type==="دریافت"?"+ ":"− "}${money(t.amount)}</b></div><div class="muted">${formatDate(t.date)} · ${esc(t.method||"")}</div><div class="muted">${esc(t.reference||"")} ${esc(t.note||"")}</div>${t.legacy?'<span class="tag blue">پرداخت منتقل‌شده از نسخه قبلی</span>':`<button class="btn danger small" onclick="deleteTransaction('${t.id}')">حذف تراکنش</button>`}</div>`).join(""):'<div class="empty">تراکنشی ثبت نشده است.</div>';
+}
+
+function saveFinanceSettings(){
+ const rate=Number(document.getElementById("commissionRate").value);
+ if(!Number.isFinite(rate)||rate<0||rate>100){alert("درصد پورسانت باید بین صفر تا ۱۰۰ باشد.");return}
+ financeSettings={...financeSettings,rate,basis:document.getElementById("commissionBasis").value};
+ persist();renderCommission();alert("تنظیمات پورسانت ذخیره شد.");
+}
+function commissionOrders(){
+ return orders.filter(o=>o.status!=="لغو شده"&&(financeSettings.basis==="all"||o.status==="تحویل شده"));
+}
+function getCommissionRange(){
+ const from=document.getElementById("commissionFrom").value;
+ const to=document.getElementById("commissionTo").value;
+ return {from,to};
+}
+function commissionPaymentsInRange(from,to){
+ return commissionPayments.filter(p=>(!from||p.date>=from)&&(!to||p.date<=to));
+}
+function renderCommission(){
+ document.getElementById("commissionRate").value=financeSettings.rate??0;
+ document.getElementById("commissionBasis").value=financeSettings.basis||"delivered";
+ const from=document.getElementById("commissionFrom").value;
+ const to=document.getElementById("commissionTo").value;
+ const {base,total,selected}=calculateCommission(from,to);
+ const paid=commissionPaymentsInRange(from,to).reduce((s,p)=>s+num(p.amount),0);
+ document.getElementById("commissionBase").textContent=money(base);
+ document.getElementById("commissionRateView").textContent=(Number(financeSettings.rate)||0).toLocaleString("fa-IR")+"٪";
+ document.getElementById("commissionTotal").textContent=money(total);
+ document.getElementById("commissionPaid").textContent=money(paid);
+ document.getElementById("commissionRemain").textContent=money(total-paid);
+ document.getElementById("commissionDetails").innerHTML=selected.length?selected.map(o=>`<div class="total-row"><span>${esc(customerName(o.customerId))} · ${formatDate(o.date)} · ${money(orderFinal(o))}</span><b>${money(orderFinal(o)*(Number(financeSettings.rate)||0)/100)}</b></div>`).join(""):'<div class="empty">سفارشی در این بازه با مبنای انتخاب‌شده وجود ندارد.</div>';
+ const ps=[...commissionPayments].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ document.getElementById("commissionPayments").innerHTML=ps.length?ps.map(p=>`<div class="item"><b>${money(p.amount)}</b><div class="muted">${formatDate(p.date)} · ${esc(p.note||"")}</div><button class="btn danger small" onclick="deleteCommissionPayment('${p.id}')">حذف پرداخت</button></div>`).join(""):'<div class="empty">پرداخت پورسانتی ثبت نشده است.</div>';
+}
+function calculateCommission(from="",to=""){
+ const selected=commissionOrders().filter(o=>(!from||(o.date||"")>=from)&&(!to||(o.date||"")<=to));
+ const base=selected.reduce((s,o)=>s+orderFinal(o),0);
+ return {selected,base,total:base*(Number(financeSettings.rate)||0)/100};
+}
+function saveCommissionPayment(){
+ const amount=Number(document.getElementById("cpAmount").value);
+ const date=document.getElementById("cpDate").value||today();
+ if(!Number.isFinite(amount)||amount<=0){alert("مبلغ پرداخت باید بیشتر از صفر باشد.");return}
+ if(!validDate(date)){alert("تاریخ پرداخت معتبر نیست.");return}
+ commissionPayments.unshift({id:uid(),amount,date,note:document.getElementById("cpNote").value.trim(),createdAt:new Date().toISOString()});
+ persist();document.getElementById("cpAmount").value="";document.getElementById("cpNote").value="";renderCommission();alert("پرداخت پورسانت ثبت شد.");
+}
+function deleteCommissionPayment(id){
+ if(!confirm("این پرداخت پورسانت حذف شود؟"))return;
+ commissionPayments=commissionPayments.filter(p=>p.id!==id);persist();renderCommission();
+}
+
 function renderHistory(){
  const q=(document.getElementById("historySearch").value||"").toLowerCase();
  const arr=[...orders].filter(o=>customerName(o.customerId).toLowerCase().includes(q)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
- document.getElementById("orderHistory").innerHTML=arr.length?arr.map(o=>`<div class="item"><div class="item-top"><b>${esc(customerName(o.customerId))}</b><b>${money(orderFinal(o))}</b></div><div class="muted">${formatDate(o.date)} · ${esc(o.status||"ثبت شده")}</div>${orderItems(o).map(i=>`<div class="muted">${esc(i.name)}: ${num(i.quantity)} ${esc(i.unit||"")} × ${money(i.unitPrice)}</div>`).join("")}<hr><div class="total-row"><span>پرداختی</span><b>${money(orderPaid(o))}</b></div><div class="total-row"><span>مانده</span><b>${money(orderRemaining(o))}</b></div><div class="muted">${esc(o.note||"")}</div><div class="actions"><button class="btn danger small" onclick="deleteOrder('${o.id}')">حذف سفارش</button></div></div>`).join(""):'<div class="empty">سفارشی پیدا نشد.</div>';
+ document.getElementById("orderHistory").innerHTML=arr.length?arr.map(o=>`<div class="item"><div class="item-top"><b>${esc(customerName(o.customerId))}</b><b>${money(orderFinal(o))}</b></div><div class="muted">${formatDate(o.date)} · ${esc(o.status||"ثبت شده")}</div>${orderItems(o).map(i=>`<div class="muted">${esc(i.name)}: ${num(i.quantity)} ${esc(i.unit||"")} × ${money(i.unitPrice)}</div>`).join("")}<hr><div class="total-row"><span>پرداختی مرتبط</span><b>${money(orderReceived(o))}</b></div><div class="total-row"><span>مانده سفارش</span><b>${money(orderBalance(o))}</b></div><div class="muted">${esc(o.note||"")}</div><div class="actions"><button class="btn danger small" onclick="deleteOrder('${o.id}')">حذف سفارش</button></div></div>`).join(""):'<div class="empty">سفارشی پیدا نشد.</div>';
  const v=[...visits].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
  document.getElementById("visitHistory").innerHTML=v.length?v.map(x=>`<div class="item"><b>${esc(customerName(x.customerId))}</b><div class="muted">${formatDate(x.date)} · ${esc(x.result||"")}</div><div>${esc(x.note||"")}</div></div>`).join(""):'<div class="empty">ویزیتی ثبت نشده است.</div>';
 }
 function renderReports(){
- const valid=orders.filter(o=>o.status!=="لغو شده"),t=today(),m=t.slice(0,7);
+ const valid=validOrders(),t=today(),m=t.slice(0,7);
  const sum=a=>a.reduce((s,o)=>s+orderFinal(o),0);
  document.getElementById("rToday").textContent=money(sum(valid.filter(o=>o.date===t)));
  document.getElementById("rMonth").textContent=money(sum(valid.filter(o=>(o.date||"").startsWith(m))));
- document.getElementById("rPaid").textContent=money(valid.reduce((s,o)=>s+orderPaid(o),0));
- document.getElementById("rRemain").textContent=money(valid.reduce((s,o)=>s+orderRemaining(o),0));
+ const received=transactions.filter(t=>t.type==="دریافت").reduce((s,t)=>s+num(t.amount),0);
+ const refunded=transactions.filter(t=>t.type==="پرداخت").reduce((s,t)=>s+num(t.amount),0);
+ document.getElementById("rPaid").textContent=money(received-refunded);
+ document.getElementById("rRemain").textContent=money(customers.reduce((s,c)=>s+Math.max(0,customerBalance(c.id)),0));
  const statuses=[...new Set(orders.map(o=>o.status||"ثبت شده"))];
  document.getElementById("statusReport").innerHTML=statuses.map(s=>`<div class="total-row"><span>${esc(s)} (${orders.filter(o=>(o.status||"ثبت شده")===s).length})</span><b>${money(sum(valid.filter(o=>(o.status||"ثبت شده")===s)))}</b></div>`).join("")||'<div class="empty">اطلاعاتی وجود ندارد.</div>';
- const counts=["فعال","بالقوه","غیرفعال"].map(s=>`<div class="total-row"><span>${s}</span><b>${customers.filter(c=>c.status===s).length.toLocaleString("fa-IR")}</b></div>`).join("");
- document.getElementById("customerStatusReport").innerHTML=counts;
+ document.getElementById("customerStatusReport").innerHTML=["فعال","بالقوه","غیرفعال"].map(s=>`<div class="total-row"><span>${s}</span><b>${customers.filter(c=>c.status===s).length.toLocaleString("fa-IR")}</b></div>`).join("");
  const top=[...customers].sort((a,b)=>customerSales(b.id)-customerSales(a.id)).slice(0,10);
  document.getElementById("topCustomers").innerHTML=top.length?top.map((c,i)=>`<div class="total-row"><span>${(i+1).toLocaleString("fa-IR")}. ${esc(c.name)}</span><b>${money(customerSales(c.id))}</b></div>`).join(""):'<div class="empty">مشتری‌ای ثبت نشده است.</div>';
 }
+
 function createBackup(){
- const data={app:"visityar",version:9,createdAt:new Date().toISOString(),customers,visits,orders,products};
+ const data={
+  app:"visityar",version:10,createdAt:new Date().toISOString(),
+  customers,visits,orders,products,transactions,financeSettings,commissionPayments
+ };
  document.getElementById("backupText").value=JSON.stringify(data,null,2);
  alert("نسخه پشتیبان آماده شد. متن را کپی و در جای امن ذخیره کنید.");
 }
 async function copyBackup(){
- const t=document.getElementById("backupText").value;if(!t){alert("ابتدا نسخه پشتیبان بسازید.");return}
- try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t)}else{const el=document.getElementById("backupText");el.focus();el.select();if(!document.execCommand("copy"))throw new Error("copy failed")}alert("متن پشتیبان کپی شد.");}
- catch(e){document.getElementById("backupText").focus();document.getElementById("backupText").select();alert("متن انتخاب شد؛ آن را کپی کنید.");}
+ const t=document.getElementById("backupText").value;
+ if(!t){alert("ابتدا نسخه پشتیبان بسازید.");return}
+ try{
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(t);
+  else{
+   const el=document.getElementById("backupText");el.focus();el.select();
+   if(!document.execCommand("copy"))throw new Error("copy failed");
+  }
+  alert("متن پشتیبان کپی شد.");
+ }catch(e){
+  document.getElementById("backupText").focus();document.getElementById("backupText").select();
+  alert("متن انتخاب شد؛ آن را کپی کنید.");
+ }
 }
 function restoreBackup(){
- const raw=document.getElementById("restoreText").value.trim();if(!raw){alert("متن پشتیبان را وارد کنید.");return}
+ const raw=document.getElementById("restoreText").value.trim();
+ if(!raw){alert("متن پشتیبان را وارد کنید.");return}
  let d;try{d=JSON.parse(raw)}catch(e){alert("ساختار متن معتبر نیست. متن کامل JSON را وارد کنید.");return}
- if(!d||typeof d!=="object"||!Array.isArray(d.customers)||!Array.isArray(d.visits)||!Array.isArray(d.orders)){alert("این فایل ساختار پشتیبان ویزیت‌یار را ندارد یا ناقص است.");return}
- if(!confirm("با بازیابی، اطلاعات فعلی جایگزین اطلاعات داخل پشتیبان می‌شود. آیا از داشتن نسخه پشتیبان فعلی مطمئن هستید؟"))return;
+ if(!d||typeof d!=="object"||!Array.isArray(d.customers)||!Array.isArray(d.visits)||!Array.isArray(d.orders)){
+  alert("این متن ساختار پشتیبان ویزیت‌یار را ندارد یا ناقص است.");return;
+ }
+ if(!confirm("اطلاعات فعلی با اطلاعات پشتیبان جایگزین می‌شود. آیا از داشتن نسخه پشتیبان فعلی مطمئن هستید؟"))return;
  customers=d.customers.map(normalizeCustomer);
  visits=d.visits;
  orders=d.orders;
  products=Array.isArray(d.products)?d.products:[];
- persist();renderAll();alert("بازیابی انجام شد. اطلاعات مشتریان قدیمی نیز با فیلدهای جدید سازگار شدند.");
+ transactions=Array.isArray(d.transactions)?d.transactions:[];
+ commissionPayments=Array.isArray(d.commissionPayments)?d.commissionPayments:[];
+ financeSettings={
+  rate:Number(d.financeSettings?.rate)||0,
+  basis:d.financeSettings?.basis==="all"?"all":"delivered"
+ };
+ if(Array.isArray(d.transactions)){
+  localStorage.setItem(KEYS.migrated,"1");
+ }else{
+  localStorage.removeItem(KEYS.migrated);
+  migrateLegacyPayments();
+ }
+ persist();renderAll();
+ alert("بازیابی انجام شد. اطلاعات مالی و سوابق نسخه پشتیبان بارگذاری شدند.");
 }
+
 function initialize(){
  customers=read(KEYS.customers).map(normalizeCustomer);
  visits=read(KEYS.visits);orders=read(KEYS.orders);products=read(KEYS.products);
+ transactions=read(KEYS.transactions);
+ commissionPayments=read(KEYS.commissionPayments);
+ financeSettings=readObject(KEYS.settings,{rate:0,basis:"delivered"});
+ financeSettings.rate=Number(financeSettings.rate)||0;
+ financeSettings.basis=financeSettings.basis==="all"?"all":"delivered";
+ migrateLegacyPayments();
  persist();
  document.getElementById("vDate").value=today();
  document.getElementById("oDate").value=today();
+ document.getElementById("tDate").value=today();
+ document.getElementById("cpDate").value=today();
+ const first=new Date();first.setDate(1);
+ document.getElementById("commissionFrom").value=first.getFullYear()+"-"+String(first.getMonth()+1).padStart(2,"0")+"-01";
+ document.getElementById("commissionTo").value=today();
  addOrderLine();
  renderAll();
 }
