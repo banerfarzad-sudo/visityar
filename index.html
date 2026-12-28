@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#176b55">
-<title>ویزیت‌یار | نسخه آزمایشی ۰.۵</title>
+<title>ویزیت‌یار | نسخه آزمایشی ۰.۶</title>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 
 <style>
@@ -72,6 +72,8 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .section{display:none}
 .section.active{display:block}
 .pill{display:inline-block;background:var(--green2);color:var(--green);padding:4px 7px;border-radius:7px;font-size:10px;margin-top:5px}
+.backup-text{min-height:150px;resize:vertical;direction:ltr;text-align:left;font-family:monospace;font-size:12px;line-height:1.7}
+.backup-help{font-size:11px;line-height:2;color:var(--muted);margin-top:8px}
 @media(max-width:380px){.grid2{grid-template-columns:1fr}.brand{font-size:19px}.tab{font-size:11px}}
 </style>
 </head>
@@ -80,7 +82,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 <header>
 <div class="top">
 <div class="brand">ویزیت‌یار</div>
-<div class="tag">نسخه آزمایشی ۰.۵</div>
+<div class="tag">نسخه آزمایشی ۰.۶</div>
 </div>
 <div class="welcome">سلام، به فضای کاری خودت خوش اومدی</div>
 <div class="headline">مشتری، ویزیت و سفارش‌هات رو یکجا مدیریت کن</div>
@@ -93,13 +95,36 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 <h2>پشتیبان‌گیری و بازیابی</h2>
 <span class="hint">مدیریت اطلاعات</span>
 </div>
+
 <div class="notice">
-از اطلاعات مشتریان، ویزیت‌ها و سفارش‌ها نسخه پشتیبان بگیر.
-فایل پشتیبان را در جای امن نگهداری کن.
+برای پشتیبان‌گیری، اطلاعات برنامه به متن تبدیل می‌شود.
+متن را کپی کن و در یک جای امن نگهداری کن.
+برای بازیابی نیز متن پشتیبان را در کادر پایین وارد کن.
 </div>
-<button class="primary" type="button" id="exportBackup">دریافت فایل پشتیبان</button>
-<button class="secondary" type="button" id="importBackup" style="width:100%;margin-top:10px;padding:12px">بازیابی فایل پشتیبان</button>
-<input type="file" id="backupFile" accept=".json,application/json" hidden>
+
+<button class="primary" type="button" id="exportBackup">ساخت متن پشتیبان</button>
+
+<label for="backupOutput">متن پشتیبان ساخته‌شده</label>
+<textarea id="backupOutput" class="backup-text" rows="7" readonly placeholder="بعد از زدن دکمه ساخت پشتیبان، متن اینجا نمایش داده می‌شود."></textarea>
+
+<button class="secondary" type="button" id="copyBackup" style="width:100%;margin-top:9px;padding:12px">کپی متن پشتیبان</button>
+
+<div class="backup-help">
+اگر کپی خودکار کار نکرد، داخل متن بالا لمس طولانی کن، گزینه انتخاب همه را بزن و متن را کپی کن.
+</div>
+
+<div style="border-top:1px solid var(--line);margin-top:17px;padding-top:15px">
+<strong>بازیابی اطلاعات</strong>
+<div class="backup-help">
+متن پشتیبانی را که قبلاً ذخیره کرده‌ای در کادر زیر بچسبان.
+توجه: بازیابی، اطلاعات فعلی برنامه را جایگزین می‌کند.
+</div>
+
+<label for="backupInput">متن پشتیبان برای بازیابی</label>
+<textarea id="backupInput" class="backup-text" rows="7" placeholder="متن کامل پشتیبان را اینجا وارد کن..."></textarea>
+
+<button class="primary" type="button" id="restoreBackup">بررسی و بازیابی اطلاعات</button>
+</div>
 </div>
 
 <section class="stats">
@@ -218,7 +243,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 </div>
 </section>
 
-<div class="notice">⚠️ نسخه آزمایشی ۰.۵ است. اطلاعات در حافظه همین مرورگر ذخیره می‌شود؛ با پاک‌کردن داده‌های مرورگر ممکن است از بین برود. هنوز به حساب ایتا یا سرور متصل نیست و برای اطلاعات واقعی/حساس یا استفاده تیمی مناسب نیست. مبالغ را به تومان وارد کن.</div>
+<div class="notice">⚠️ نسخه آزمایشی ۰.۶ است. اطلاعات در حافظه همین مرورگر ذخیره می‌شود؛ با پاک‌کردن داده‌های مرورگر ممکن است از بین برود. هنوز به حساب ایتا یا سرور متصل نیست و برای اطلاعات واقعی/حساس یا استفاده تیمی مناسب نیست. مبالغ را به تومان وارد کن.</div>
 </main>
 
 <div class="modalback" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
@@ -233,6 +258,8 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 <div class="toast" id="toast">ذخیره شد</div>
 
 <script>
+'use strict';
+
 const KEYS={
 customers:'visityar_demo_customers_v1',
 visits:'visityar_demo_visits_v2',
@@ -255,10 +282,14 @@ let visits=load(KEYS.visits);
 let orders=load(KEYS.orders);
 
 function persist(){
+try{
 localStorage.setItem(KEYS.customers,JSON.stringify(customers));
 localStorage.setItem(KEYS.visits,JSON.stringify(visits));
 localStorage.setItem(KEYS.orders,JSON.stringify(orders));
 renderAll();
+}catch(error){
+alert('ذخیره اطلاعات انجام نشد. ممکن است حافظه مرورگر پر شده باشد.');
+}
 }
 
 function esc(s){
@@ -270,7 +301,7 @@ return String(s??'').replace(/[&<>"']/g,ch=>({
 function toast(msg){
 $('toast').textContent=msg;
 $('toast').classList.add('show');
-setTimeout(()=>$('toast').classList.remove('show'),1900);
+setTimeout(()=>$('toast').classList.remove('show'),2200);
 }
 
 function today(){
@@ -511,11 +542,11 @@ toast('سفارش حذف شد');
 }
 });
 
-/* پشتیبان‌گیری و بازیابی */
+/* پشتیبان‌گیری متنی */
 function createBackup(){
 return {
 app:'Visityar',
-version:5,
+version:6,
 createdAt:new Date().toISOString(),
 data:{
 customers:customers,
@@ -525,107 +556,133 @@ orders:orders
 };
 }
 
-$('exportBackup').addEventListener('click',async()=>{
-let url=null;
+$('exportBackup').addEventListener('click',()=>{
 try{
 const backup=createBackup();
 const json=JSON.stringify(backup,null,2);
-const fileName='visityar-backup-'+today()+'.json';
-const file=new File([json],fileName,{type:'application/json'});
-
-/* ابتدا تلاش برای اشتراک‌گذاری فایل در اندروید */
-if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-try{
-await navigator.share({
-title:'پشتیبان ویزیت‌یار',
-text:'فایل پشتیبان اطلاعات ویزیت‌یار',
-files:[file]
-});
-toast('اشتراک‌گذاری فایل انجام شد');
-return;
-}catch(shareError){
-if(shareError.name==='AbortError')return;
-/* در صورت شکست اشتراک‌گذاری، دانلود معمولی امتحان می‌شود */
-}
-}
-
-/* روش جایگزین دانلود */
-const blob=new Blob([json],{type:'application/json;charset=utf-8'});
-url=URL.createObjectURL(blob);
-const link=document.createElement('a');
-link.href=url;
-link.download=fileName;
-link.style.display='none';
-document.body.appendChild(link);
-link.click();
-link.remove();
-toast('درخواست دانلود ارسال شد؛ پوشه دانلودها را بررسی کن');
-
+$('backupOutput').value=json;
+$('backupOutput').focus();
+$('backupOutput').select();
+toast('متن پشتیبان ساخته شد؛ حالا آن را کپی کن');
 }catch(error){
-alert('خطا در تهیه فایل پشتیبان: '+(error.message||'خطای نامشخص'));
-}finally{
-if(url)setTimeout(()=>URL.revokeObjectURL(url),10000);
+alert('ساخت پشتیبان با خطا مواجه شد: '+(error.message||'خطای نامشخص'));
 }
 });
 
-/* انتخاب فایل بازیابی */
-$('importBackup').addEventListener('click',()=>{
-$('backupFile').value='';
-$('backupFile').click();
-});
-
-/* خواندن و بازیابی فایل */
-$('backupFile').addEventListener('change',e=>{
-const file=e.target.files&&e.target.files[0];
-if(!file)return;
-
-if(file.size>10*1024*1024){
-alert('حجم فایل بیشتر از ۱۰ مگابایت است.');
-e.target.value='';
+/* کپی متن پشتیبان */
+$('copyBackup').addEventListener('click',async()=>{
+const output=$('backupOutput');
+if(!output.value.trim()){
+toast('اول متن پشتیبان را بساز');
 return;
 }
 
-const reader=new FileReader();
+output.focus();
+output.select();
 
-reader.onload=()=>{
 try{
-const backup=JSON.parse(reader.result);
+if(navigator.clipboard&&navigator.clipboard.writeText){
+await navigator.clipboard.writeText(output.value);
+toast('متن پشتیبان کپی شد');
+return;
+}
+}catch(error){
+/* در صورت نبود دسترسی، انتخاب متن برای کپی دستی */
+}
+
+try{
+const copied=document.execCommand('copy');
+if(copied){
+toast('متن پشتیبان کپی شد');
+return;
+}
+}catch(error){}
+
+output.focus();
+output.select();
+alert('کپی خودکار در این محیط پشتیبانی نمی‌شود. متن انتخاب شده است؛ لمس طولانی کن و گزینه کپی را بزن.');
+});
+
+/* اعتبارسنجی اطلاعات پشتیبان */
+function validateBackup(backup){
+if(!backup||backup.app!=='Visityar'||!backup.data){
+throw new Error('این متن، پشتیبان معتبر ویزیت‌یار نیست.');
+}
 
 if(
-!backup||
-backup.app!=='Visityar'||
-!backup.data||
 !Array.isArray(backup.data.customers)||
 !Array.isArray(backup.data.visits)||
 !Array.isArray(backup.data.orders)
 ){
-throw new Error('ساختار فایل پشتیبان معتبر نیست.');
+throw new Error('ساختار اطلاعات پشتیبان کامل نیست.');
 }
 
-if(!confirm('اطلاعات فعلی با اطلاعات فایل پشتیبان جایگزین می‌شود. قبل از ادامه مطمئن شو که فایل درست را انتخاب کرده‌ای. ادامه می‌دهی؟')){
+if(backup.data.customers.length>100000||
+backup.data.visits.length>200000||
+backup.data.orders.length>200000){
+throw new Error('تعداد اطلاعات داخل پشتیبان غیرعادی است.');
+}
+
+return backup.data;
+}
+
+/* بازیابی از متن */
+$('restoreBackup').addEventListener('click',()=>{
+const raw=$('backupInput').value.trim();
+
+if(!raw){
+alert('ابتدا متن پشتیبان را در کادر وارد کن.');
 return;
 }
 
+let newData;
+
+try{
+const backup=JSON.parse(raw);
+newData=validateBackup(backup);
+}catch(error){
+alert(error.message||'متن پشتیبان قابل خواندن نیست.');
+return;
+}
+
+const summary=
+'اطلاعات موجود در پشتیبان:\n\n'+
+'مشتریان: '+newData.customers.length+'\n'+
+'ویزیت‌ها: '+newData.visits.length+'\n'+
+'سفارش‌ها: '+newData.orders.length+'\n\n'+
+'با ادامه، اطلاعات فعلی برنامه جایگزین می‌شود.\n'+
+'آیا مطمئنی؟';
+
+if(!confirm(summary))return;
+
 /* نگهداری نسخه قبلی برای بازگشت در صورت بروز خطا */
-const oldData={
+let oldData;
+
+try{
+oldData={
 customers:localStorage.getItem(KEYS.customers),
 visits:localStorage.getItem(KEYS.visits),
 orders:localStorage.getItem(KEYS.orders)
 };
 
-try{
-localStorage.setItem(KEYS.customers,JSON.stringify(backup.data.customers));
-localStorage.setItem(KEYS.visits,JSON.stringify(backup.data.visits));
-localStorage.setItem(KEYS.orders,JSON.stringify(backup.data.orders));
+localStorage.setItem(KEYS.customers,JSON.stringify(newData.customers));
+localStorage.setItem(KEYS.visits,JSON.stringify(newData.visits));
+localStorage.setItem(KEYS.orders,JSON.stringify(newData.orders));
 
-customers=backup.data.customers;
-visits=backup.data.visits;
-orders=backup.data.orders;
+customers=newData.customers;
+visits=newData.visits;
+orders=newData.orders;
 
 renderAll();
+$('backupInput').value='';
+$('backupOutput').value='';
 alert('اطلاعات با موفقیت بازیابی شد.');
 
-}catch(saveError){
+}catch(error){
+
+/* تلاش برای برگرداندن اطلاعات قبلی */
+if(oldData){
+try{
 Object.keys(KEYS).forEach(name=>{
 if(oldData[name]===null){
 localStorage.removeItem(KEYS[name]);
@@ -633,28 +690,18 @@ localStorage.removeItem(KEYS[name]);
 localStorage.setItem(KEYS[name],oldData[name]);
 }
 });
+}catch(rollbackError){
+console.error('خطا در بازگردانی اطلاعات قبلی:',rollbackError);
+}
+}
 
 customers=load(KEYS.customers);
 visits=load(KEYS.visits);
 orders=load(KEYS.orders);
 renderAll();
 
-throw new Error('بازیابی کامل نشد؛ اطلاعات قبلی بازگردانده شد.');
+alert('بازیابی کامل نشد. اطلاعات قبلی تا حد امکان بازگردانده شد. علت: '+(error.message||'خطای ذخیره‌سازی'));
 }
-
-}catch(error){
-alert(error.message||'خطا در خواندن فایل پشتیبان.');
-}finally{
-e.target.value='';
-}
-};
-
-reader.onerror=()=>{
-alert('خواندن فایل با خطا مواجه شد.');
-e.target.value='';
-};
-
-reader.readAsText(file,'UTF-8');
 });
 
 $('visitDate').value=today();
