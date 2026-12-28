@@ -1,13 +1,11 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#176b55">
-<title>ویزیت‌یار | نسخه آزمایشی ۰.۷</title>
+<title>ویزیت‌یار | نسخه آزمایشی ۰.۸</title>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
-
 <style>
 :root{
 --green:var(--tg-theme-button-color,#176b55);
@@ -36,22 +34,22 @@ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
 .tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:11px 5px;font:inherit;font-size:12px}
 .tab.active{background:var(--green);color:white;border-color:var(--green)}
 .panel{margin-top:12px}
-.panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .panelhead h2{font-size:15px;margin:0}
 .hint{font-size:11px;color:var(--muted)}
 label{display:block;font-size:12px;color:var(--muted);margin:11px 0 6px}
-input,select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px;font:inherit;color:var(--ink);outline:none}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px;font:inherit;color:var(--ink);outline:none;min-width:0}
 input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b5515}
 input::placeholder,textarea::placeholder{color:var(--muted)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .primary{border:0;background:var(--green);color:white;border-radius:11px;padding:13px 15px;font:inherit;font-weight:700;width:100%;margin-top:14px}
-.secondary{border:1px solid var(--line);background:var(--card);color:var(--green);border-radius:9px;padding:8px 11px;font:inherit;font-size:12px}
+.secondary{border:1px solid var(--line);background:var(--card);color:var(--green);border-radius:9px;padding:9px 11px;font:inherit;font-size:12px}
 .search{margin:0 0 10px}
 .customer,.record{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:9px;align-items:flex-start}
 .avatar{width:39px;height:39px;border-radius:12px;background:var(--green2);display:grid;place-items:center;color:var(--green);font-weight:800;flex-shrink:0}
 .cinfo{flex:1;min-width:0}
-.cname{font-weight:700}
-.meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.8}
+.cname{font-weight:700;overflow-wrap:anywhere}
+.meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.9;overflow-wrap:anywhere}
 .empty{text-align:center;color:var(--muted);padding:20px 5px;line-height:2}
 .delete{border:0;background:#fff0ef;color:var(--red);border-radius:8px;padding:7px;font:inherit;font-size:11px}
 .profilebtn{border:1px solid var(--line);background:var(--green2);color:var(--green);border-radius:8px;padding:7px;font:inherit;font-size:11px}
@@ -62,9 +60,9 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .modalhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .closemodal{border:0;background:var(--green2);color:var(--ink);border-radius:9px;padding:8px 12px;font:inherit}
 .profilegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
-.profiletile{background:var(--green2);border-radius:11px;padding:11px}
+.profiletile{background:var(--green2);border-radius:11px;padding:11px;min-width:0}
 .profiletile small{color:var(--muted)}
-.profiletile strong{display:block;margin-top:5px;color:var(--green)}
+.profiletile strong{display:block;margin-top:5px;color:var(--green);overflow-wrap:anywhere}
 .notice{font-size:11px;line-height:1.9;color:var(--muted);background:var(--green2);border-radius:10px;padding:10px;margin-top:13px}
 .toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#20352c;color:#fff;padding:11px 15px;border-radius:20px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;z-index:20}
 .toast.show{opacity:1}
@@ -72,43 +70,49 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .section{display:none}
 .section.active{display:block}
 .pill{display:inline-block;background:var(--green2);color:var(--green);padding:4px 7px;border-radius:7px;font-size:10px;margin-top:5px}
-.backup-text{min-height:150px;resize:vertical;direction:ltr;text-align:left;font-family:monospace;font-size:12px;line-height:1.7}
+.backup-text{min-height:130px;resize:vertical;direction:ltr;text-align:left;font-family:monospace;font-size:12px;line-height:1.7}
 .backup-help{font-size:11px;line-height:2;color:var(--muted);margin-top:8px}
-.backup-panel{margin-top:0}
 .backup-icon{width:48px;height:48px;border-radius:14px;background:var(--green2);color:var(--green);display:grid;place-items:center;font-size:23px;margin-bottom:12px}
+.product-item,.cart-item{border:1px solid var(--line);border-radius:11px;padding:11px;margin-top:9px}
+.product-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.product-title{font-weight:700}
+.cart-item{background:var(--bg)}
+.cart-total{background:var(--green2);padding:12px;border-radius:11px;margin-top:12px;line-height:2}
+.small-btn{border:1px solid var(--line);background:var(--card);color:var(--green);padding:7px 9px;border-radius:8px;font:inherit;font-size:11px}
+.danger-text{color:var(--red)}
 @media(max-width:380px){
 .grid2{grid-template-columns:1fr}
 .brand{font-size:19px}
 .tab{font-size:11px;padding:10px 3px}
+.actions{flex-wrap:wrap}
 }
 </style>
 </head>
-
 <body>
 <header>
 <div class="top">
 <div class="brand">ویزیت‌یار</div>
-<div class="tag">نسخه آزمایشی ۰.۷</div>
+<div class="tag">نسخه آزمایشی ۰.۸</div>
 </div>
 <div class="welcome">سلام، به فضای کاری خودت خوش اومدی</div>
-<div class="headline">مشتری، ویزیت و سفارش‌هات رو یکجا مدیریت کن</div>
+<div class="headline">مشتری، کالا، ویزیت و سفارش‌هات رو یکجا مدیریت کن</div>
 </header>
 
 <main>
-
 <section class="stats">
 <div class="stat"><small>کل مشتریان</small><div class="num" id="totalCustomers">۰</div></div>
 <div class="stat"><small>ویزیت‌های ثبت‌شده</small><div class="num" id="totalVisits">۰</div></div>
 <div class="stat"><small>سفارش‌های ثبت‌شده</small><div class="num" id="totalOrders">۰</div></div>
-<div class="stat"><small>مبلغ کل سفارش‌ها</small><div class="num" id="totalSales">۰</div></div>
+<div class="stat"><small>مبلغ فروش</small><div class="num" id="totalSales">۰</div></div>
 </section>
 
 <nav>
 <button class="tab active" data-tab="customers">مشتریان</button>
+<button class="tab" data-tab="products">بانک کالا</button>
 <button class="tab" data-tab="visits">ثبت ویزیت</button>
 <button class="tab" data-tab="orders">ثبت سفارش</button>
 <button class="tab" data-tab="history">سوابق</button>
-<button class="tab" data-tab="reports">پیگیری و گزارش</button>
+<button class="tab" data-tab="reports">گزارش‌ها</button>
 <button class="tab" data-tab="backup">پشتیبان‌گیری</button>
 </nav>
 
@@ -136,6 +140,36 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 </div>
 </section>
 
+<section id="products" class="section">
+<div class="panel">
+<div class="panelhead"><h2 id="productFormTitle">＋ ثبت کالای جدید</h2><span class="hint">بانک کالا</span></div>
+<form id="productForm">
+<input type="hidden" id="productId">
+<label for="productName">نام کالا *</label>
+<input id="productName" required maxlength="90" placeholder="مثلاً شکلات چیپسی">
+<div class="grid2">
+<div><label for="productCode">کد کالا</label><input id="productCode" maxlength="40" placeholder="اختیاری"></div>
+<div><label for="productCategory">دسته‌بندی</label><input id="productCategory" maxlength="50" placeholder="مثلاً مواد اولیه"></div>
+</div>
+<div class="grid2">
+<div><label for="productUnit">واحد فروش</label><select id="productUnit"><option>کارتن</option><option>عدد</option><option>کیلوگرم</option><option>بسته</option><option>سطل</option><option>کیسه</option><option>لیتر</option></select></div>
+<div><label for="productPrice">قیمت هر واحد (تومان) *</label><input id="productPrice" type="number" min="0" step="1" required placeholder="مثلاً ۲۵۰۰۰۰۰"></div>
+</div>
+<label for="productNote">توضیحات کالا</label>
+<textarea id="productNote" rows="2" maxlength="250" placeholder="توضیحات اختیاری"></textarea>
+<div class="grid2">
+<button class="primary" type="submit" id="saveProductBtn">ذخیره کالا</button>
+<button class="secondary" type="button" id="cancelProductEdit" style="margin-top:14px;display:none">انصراف از ویرایش</button>
+</div>
+</form>
+</div>
+<div class="panel">
+<div class="panelhead"><h2>فهرست کالاها</h2><span class="hint" id="productCount">۰ کالا</span></div>
+<input class="search" id="productSearch" placeholder="جست‌وجوی نام، کد یا دسته‌بندی...">
+<div id="productList"></div>
+</div>
+</section>
+
 <section id="visits" class="section">
 <div class="panel">
 <div class="panelhead"><h2>＋ ثبت ویزیت جدید</h2><span class="hint">نتیجه مراجعه و پیگیری</span></div>
@@ -147,37 +181,49 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 <div><label for="visitResult">نتیجه مراجعه</label><select id="visitResult"><option>خرید کرد</option><option>خرید نکرد</option><option>نیاز به پیگیری دارد</option><option>مشتری در دسترس نبود</option></select></div>
 </div>
 <label for="visitNote">یادداشت ویزیت</label>
-<textarea id="visitNote" rows="3" maxlength="500" placeholder="مثلاً قیمت و شرایط فروش اعلام شد؛ منتظر پاسخ مشتری هستم."></textarea>
+<textarea id="visitNote" rows="3" maxlength="500" placeholder="نتیجه مراجعه و توضیحات..."></textarea>
 <label for="followupDate">تاریخ پیگیری بعدی (اختیاری)</label>
 <input id="followupDate" type="date">
 <button class="primary" type="submit">ذخیره ویزیت</button>
 </form>
-<div class="notice">اگر برای مشتری تاریخ پیگیری تعیین کنی، در گزارش‌ها با وضعیت موعد پیگیری نمایش داده می‌شود.</div>
+<div class="notice">تاریخ پیگیری در گزارش‌ها نمایش داده می‌شود.</div>
 </div>
 </section>
 
 <section id="orders" class="section">
 <div class="panel">
-<div class="panelhead"><h2>＋ ثبت سفارش جدید</h2><span class="hint">یک قلم کالا در هر سفارش</span></div>
+<div class="panelhead"><h2>＋ ثبت سفارش جدید</h2><span class="hint">چند قلم کالا</span></div>
 <form id="orderForm">
 <label for="orderCustomer">انتخاب مشتری *</label>
 <select id="orderCustomer" required></select>
-<label for="product">نام کالا *</label>
-<input id="product" required maxlength="90" placeholder="مثلاً چیپسی شکلات">
+<div class="notice">می‌توانی کالاهای ثبت‌شده در بانک کالا را انتخاب کنی یا نام کالا را دستی وارد کنی.</div>
+<label for="orderProductSelect">انتخاب از بانک کالا</label>
+<select id="orderProductSelect"><option value="">انتخاب کالا...</option></select>
 <div class="grid2">
-<div><label for="quantity">تعداد / مقدار *</label><input id="quantity" type="number" min="0.01" step="0.01" required placeholder="مثلاً ۴"></div>
-<div><label for="unit">واحد</label><select id="unit"><option>کارتن</option><option>عدد</option><option>کیلوگرم</option><option>بسته</option><option>سطل</option></select></div>
+<div><label for="orderProductName">نام کالا</label><input id="orderProductName" maxlength="90" placeholder="نام کالا"></div>
+<div><label for="orderProductUnit">واحد</label><select id="orderProductUnit"><option>کارتن</option><option>عدد</option><option>کیلوگرم</option><option>بسته</option><option>سطل</option><option>کیسه</option><option>لیتر</option></select></div>
 </div>
 <div class="grid2">
-<div><label for="unitPrice">قیمت هر واحد (تومان) *</label><input id="unitPrice" type="number" min="0" step="1" required placeholder="مثلاً ۲۵۰۰۰۰۰"></div>
+<div><label for="orderQuantity">تعداد / مقدار</label><input id="orderQuantity" type="number" min="0.01" step="0.01" placeholder="مثلاً ۴"></div>
+<div><label for="orderUnitPrice">قیمت هر واحد (تومان)</label><input id="orderUnitPrice" type="number" min="0" step="1" placeholder="قیمت"></div>
+</div>
+<button class="secondary" type="button" id="addCartItem" style="width:100%;margin-top:12px">＋ افزودن کالا به سفارش</button>
+<div class="panel" style="box-shadow:none;padding:10px;margin-top:12px">
+<div class="panelhead"><h2>اقلام سفارش</h2><span class="hint" id="cartCount">۰ قلم</span></div>
+<div id="cartList"><div class="empty">هنوز کالایی به سفارش اضافه نشده است.</div></div>
+</div>
+<div class="grid2">
+<div><label for="orderDiscount">تخفیف (تومان)</label><input id="orderDiscount" type="number" min="0" step="1" value="0"></div>
+<div><label for="orderPaid">مبلغ پرداخت‌شده (تومان)</label><input id="orderPaid" type="number" min="0" step="1" value="0"></div>
+</div>
+<div class="grid2">
 <div><label for="orderDate">تاریخ سفارش</label><input id="orderDate" type="date" required></div>
+<div><label for="orderStatus">وضعیت سفارش</label><select id="orderStatus"><option>ثبت اولیه</option><option>تأیید شده</option><option>ارسال شده</option><option>تحویل شده</option><option>لغو شده</option></select></div>
 </div>
-<label for="orderStatus">وضعیت سفارش</label>
-<select id="orderStatus"><option>ثبت اولیه</option><option>تأیید شده</option><option>ارسال شده</option><option>تحویل شده</option><option>لغو شده</option></select>
-<label for="orderNote">توضیحات (اختیاری)</label>
-<textarea id="orderNote" rows="2" maxlength="300" placeholder="مثلاً زمان تحویل یا توضیح سفارش"></textarea>
-<div class="notice">مبلغ کل به‌صورت خودکار از حاصل‌ضرب تعداد در قیمت هر واحد محاسبه می‌شود.</div>
-<button class="primary" type="submit">ذخیره سفارش</button>
+<label for="orderNote">توضیحات سفارش</label>
+<textarea id="orderNote" rows="2" maxlength="300" placeholder="زمان تحویل یا توضیح سفارش"></textarea>
+<div class="cart-total" id="orderCalculation">جمع کالاها: ۰ تومان<br>تخفیف: ۰ تومان<br>مبلغ نهایی: ۰ تومان<br>پرداختی: ۰ تومان<br>مانده: ۰ تومان</div>
+<button class="primary" type="submit">ثبت نهایی سفارش</button>
 </form>
 </div>
 </section>
@@ -196,68 +242,47 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 <section id="reports" class="section">
 <div class="panel">
 <div class="panelhead"><h2>پیگیری‌های امروز و عقب‌افتاده</h2><span class="hint" id="followupCount">۰ مورد</span></div>
-<div class="hint" style="line-height:1.9;margin-bottom:8px">این فهرست از تاریخ پیگیری ثبت‌شده در ویزیت‌ها ساخته می‌شود.</div>
 <div id="followupList"></div>
 </div>
 <div class="panel">
-<div class="panelhead"><h2>گزارش فروش</h2><span class="hint">بر اساس تاریخ سفارش</span></div>
+<div class="panelhead"><h2>گزارش فروش و دریافت‌ها</h2><span class="hint">بر اساس تاریخ سفارش</span></div>
 <div class="profilegrid">
 <div class="profiletile"><small>فروش امروز</small><strong id="salesToday">۰ تومان</strong></div>
 <div class="profiletile"><small>فروش این ماه</small><strong id="salesMonth">۰ تومان</strong></div>
+<div class="profiletile"><small>دریافتی کل</small><strong id="paidTotal">۰ تومان</strong></div>
+<div class="profiletile"><small>مانده حساب</small><strong id="debtTotal">۰ تومان</strong></div>
 <div class="profiletile"><small>تعداد سفارش امروز</small><strong id="ordersToday">۰</strong></div>
 <div class="profiletile"><small>تعداد سفارش این ماه</small><strong id="ordersMonth">۰</strong></div>
 </div>
 <div class="panelhead" style="margin-top:12px"><h2>تعداد سفارش بر اساس وضعیت</h2></div>
 <div id="statusReport"></div>
-<div class="notice">سفارش‌های لغوشده در مبلغ فروش امروز و این ماه محاسبه نمی‌شوند؛ اما تعدادشان در تفکیک وضعیت نمایش داده می‌شود.</div>
 </div>
 </section>
 
-<!-- تب مستقل پشتیبان‌گیری -->
 <section id="backup" class="section">
-<div class="panel backup-panel">
+<div class="panel">
 <div class="backup-icon">↗</div>
-<div class="panelhead">
-<h2>پشتیبان‌گیری و بازیابی</h2>
-<span class="hint">مدیریت اطلاعات</span>
-</div>
-
-<div class="notice">
-برای پشتیبان‌گیری، اطلاعات برنامه به متن تبدیل می‌شود.
-متن را کپی کن و در یک جای امن نگهداری کن.
-برای بازیابی نیز متن پشتیبان را در کادر پایین وارد کن.
-</div>
-
+<div class="panelhead"><h2>پشتیبان‌گیری و بازیابی</h2><span class="hint">مدیریت اطلاعات</span></div>
+<div class="notice">پشتیبان شامل مشتریان، ویزیت‌ها، سفارش‌ها و بانک کالا است. متن را در جای امن نگهداری کن.</div>
 <button class="primary" type="button" id="exportBackup">ساخت متن پشتیبان</button>
-
 <label for="backupOutput">متن پشتیبان ساخته‌شده</label>
-<textarea id="backupOutput" class="backup-text" rows="7" readonly placeholder="بعد از زدن دکمه ساخت پشتیبان، متن اینجا نمایش داده می‌شود."></textarea>
-
+<textarea id="backupOutput" class="backup-text" rows="7" readonly placeholder="متن پشتیبان اینجا ساخته می‌شود."></textarea>
 <button class="secondary" type="button" id="copyBackup" style="width:100%;margin-top:9px;padding:12px">کپی متن پشتیبان</button>
-
-<div class="backup-help">
-اگر کپی خودکار کار نکرد، داخل متن بالا لمس طولانی کن، گزینه انتخاب همه را بزن و متن را کپی کن.
-</div>
-
+<div class="backup-help">اگر کپی خودکار کار نکرد، متن را لمس طولانی کن و گزینه انتخاب همه و کپی را بزن.</div>
 <div style="border-top:1px solid var(--line);margin-top:17px;padding-top:15px">
 <strong>بازیابی اطلاعات</strong>
-<div class="backup-help">
-متن پشتیبانی را که قبلاً ذخیره کرده‌ای در کادر زیر بچسبان.
-توجه: بازیابی، اطلاعات فعلی برنامه را جایگزین می‌کند.
-</div>
-
-<label for="backupInput">متن پشتیبان برای بازیابی</label>
-<textarea id="backupInput" class="backup-text" rows="7" placeholder="متن کامل پشتیبان را اینجا وارد کن..."></textarea>
-
+<div class="backup-help">بازیابی، اطلاعات فعلی را با اطلاعات پشتیبان جایگزین می‌کند.</div>
+<label for="backupInput">متن پشتیبان</label>
+<textarea id="backupInput" class="backup-text" rows="7" placeholder="متن کامل پشتیبان را وارد کن..."></textarea>
 <button class="primary" type="button" id="restoreBackup">بررسی و بازیابی اطلاعات</button>
 </div>
 </div>
 </section>
 
-<div class="notice">⚠️ نسخه آزمایشی ۰.۷ است. اطلاعات در حافظه همین مرورگر ذخیره می‌شود؛ با پاک‌کردن داده‌های مرورگر ممکن است از بین برود. هنوز به حساب ایتا یا سرور متصل نیست و برای اطلاعات واقعی/حساس یا استفاده تیمی مناسب نیست. مبالغ را به تومان وارد کن.</div>
+<div class="notice">⚠️ نسخه آزمایشی ۰.۸ است. اطلاعات در حافظه همین مرورگر ذخیره می‌شود؛ با پاک‌کردن داده‌های مرورگر ممکن است از بین برود. هنوز به حساب ایتا یا سرور متصل نیست و برای اطلاعات حساس یا استفاده تیمی مناسب نیست. مبالغ به تومان وارد شوند.</div>
 </main>
 
-<div class="modalback" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+<div class="modalback" id="profileModal" role="dialog" aria-modal="true">
 <div class="modal">
 <div class="modalhead">
 <div><div class="hint">پرونده مشتری</div><h2 id="profileTitle" style="margin:5px 0 0;font-size:18px">مشتری</h2></div>
@@ -274,12 +299,14 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 const KEYS={
 customers:'visityar_demo_customers_v1',
 visits:'visityar_demo_visits_v2',
-orders:'visityar_demo_orders_v2'
+orders:'visityar_demo_orders_v2',
+products:'visityar_demo_products_v1'
 };
 
 const $=id=>document.getElementById(id);
-const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
+const fa=n=>new Intl.NumberFormat('fa-IR').format(Number(n)||0);
 const money=n=>fa(Math.round(Number(n)||0))+' تومان';
+const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 function load(k){
 try{
@@ -291,12 +318,15 @@ return Array.isArray(x)?x:[];
 let customers=load(KEYS.customers);
 let visits=load(KEYS.visits);
 let orders=load(KEYS.orders);
+let products=load(KEYS.products);
+let cart=[];
 
 function persist(){
 try{
 localStorage.setItem(KEYS.customers,JSON.stringify(customers));
 localStorage.setItem(KEYS.visits,JSON.stringify(visits));
 localStorage.setItem(KEYS.orders,JSON.stringify(orders));
+localStorage.setItem(KEYS.products,JSON.stringify(products));
 renderAll();
 }catch(error){
 alert('ذخیره اطلاعات انجام نشد. ممکن است حافظه مرورگر پر شده باشد.');
@@ -322,6 +352,35 @@ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate(
 
 function customerName(id){
 return customers.find(c=>c.id===id)?.name||'مشتری حذف‌شده';
+}
+
+function orderItems(o){
+if(Array.isArray(o.items)&&o.items.length)return o.items;
+if(o.product)return [{
+product:o.product,
+quantity:Number(o.quantity)||0,
+unit:o.unit||'عدد',
+unitPrice:Number(o.unitPrice)||0,
+total:Number(o.total)||0
+}];
+return [];
+}
+
+function orderSubtotal(o){
+return orderItems(o).reduce((s,i)=>s+Number(i.total||Number(i.quantity||0)*Number(i.unitPrice||0)),0);
+}
+
+function orderFinal(o){
+if(o.finalTotal!==undefined)return Number(o.finalTotal)||0;
+return Math.max(0,Number(o.total)||orderSubtotal(o));
+}
+
+function orderPaid(o){
+return Math.max(0,Number(o.paid)||0);
+}
+
+function orderRemaining(o){
+return Math.max(0,orderFinal(o)-orderPaid(o));
 }
 
 function fillCustomerSelects(){
@@ -351,6 +410,59 @@ $('customerList').innerHTML=arr.length?arr.map(c=>`
 </div>`).join(''):'<div class="empty">مشتری‌ای پیدا نشد. از فرم بالا مشتری جدید ثبت کن.</div>';
 }
 
+function renderProducts(){
+const q=$('productSearch').value.trim().toLowerCase();
+const arr=products.filter(p=>[p.name,p.code,p.category].join(' ').toLowerCase().includes(q));
+$('productCount').textContent=fa(arr.length)+' کالا';
+$('productList').innerHTML=arr.length?arr.map(p=>`
+<div class="product-item">
+<div class="product-row">
+<div class="cinfo">
+<div class="product-title">${esc(p.name)}</div>
+<div class="meta">${p.code?'کد: '+esc(p.code)+' · ':''}${esc(p.category||'بدون دسته‌بندی')}<br>واحد: ${esc(p.unit)} · <span class="money">${money(p.price)}</span></div>
+${p.note?`<div class="meta">${esc(p.note)}</div>`:''}
+</div>
+<div class="actions">
+<button class="profilebtn" data-edit-product="${esc(p.id)}">ویرایش</button>
+<button class="delete" data-delete-product="${esc(p.id)}">حذف</button>
+</div>
+</div>
+</div>`).join(''):'<div class="empty">هنوز کالایی ثبت نشده است.</div>';
+
+const select=$('orderProductSelect');
+const old=select.value;
+select.innerHTML='<option value="">انتخاب کالا...</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${money(p.price)}</option>`).join('');
+if(products.some(p=>p.id===old))select.value=old;
+}
+
+function renderCart(){
+$('cartCount').textContent=fa(cart.length)+' قلم';
+$('cartList').innerHTML=cart.length?cart.map((item,index)=>`
+<div class="cart-item">
+<div class="product-row">
+<div class="cinfo">
+<div class="product-title">${esc(item.product)}</div>
+<div class="meta">${fa(item.quantity)} ${esc(item.unit)} × ${money(item.unitPrice)}<br><span class="money">${money(item.total)}</span></div>
+</div>
+<button class="delete" data-remove-cart="${index}">حذف</button>
+</div>
+</div>`).join(''):'<div class="empty">هنوز کالایی به سفارش اضافه نشده است.</div>';
+updateOrderCalculation();
+}
+
+function updateOrderCalculation(){
+const subtotal=cart.reduce((s,i)=>s+i.total,0);
+const discount=Math.max(0,Number($('orderDiscount').value)||0);
+const final=Math.max(0,subtotal-discount);
+const paid=Math.max(0,Number($('orderPaid').value)||0);
+$('orderCalculation').innerHTML=
+'جمع کالاها: '+money(subtotal)+'<br>'+
+'تخفیف: '+money(discount)+'<br>'+
+'مبلغ نهایی: <strong>'+money(final)+'</strong><br>'+
+'پرداختی: '+money(paid)+'<br>'+
+'مانده: <strong>'+money(Math.max(0,final-paid))+'</strong>';
+}
+
 function renderHistory(){
 $('visitCount').textContent=fa(visits.length)+' مورد';
 $('orderCount').textContent=fa(orders.length)+' مورد';
@@ -365,22 +477,28 @@ $('visitList').innerHTML=visits.length?[...visits].sort((a,b)=>(b.createdAt||'')
 <button class="delete" data-delete-visit="${esc(v.id)}">حذف</button>
 </div>`).join(''):'<div class="empty">هنوز ویزیتی ثبت نشده است.</div>';
 
-$('orderList').innerHTML=orders.length?[...orders].sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).map(o=>`
-<div class="record">
+$('orderList').innerHTML=orders.length?[...orders].sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).map(o=>{
+const items=orderItems(o);
+return `<div class="record">
 <div class="avatar">▣</div>
 <div class="cinfo">
-<div class="cname">${esc(o.product)} · ${esc(customerName(o.customerId))}</div>
-<div class="meta">${esc(o.date)} · ${fa(o.quantity)} ${esc(o.unit)} × ${money(o.unitPrice)}<br><span class="money">${money(o.total)}</span> <span class="pill">${esc(o.status)}</span>${o.note?'<br>'+esc(o.note):''}</div>
+<div class="cname">${esc(customerName(o.customerId))}</div>
+<div class="meta">${esc(o.date)} · ${fa(items.length)} قلم کالا<br>
+${items.map(i=>esc(i.product)+' ('+fa(i.quantity)+' '+esc(i.unit)+')').join('<br>')}
+<br>مبلغ نهایی: <span class="money">${money(orderFinal(o))}</span>
+<br>پرداختی: ${money(orderPaid(o))} · مانده: <strong>${money(orderRemaining(o))}</strong>
+<br><span class="pill">${esc(o.status)}</span>${o.note?'<br>'+esc(o.note):''}</div>
 </div>
 <button class="delete" data-delete-order="${esc(o.id)}">حذف</button>
-</div>`).join(''):'<div class="empty">هنوز سفارشی ثبت نشده است.</div>';
+</div>`;
+}).join(''):'<div class="empty">هنوز سفارشی ثبت نشده است.</div>';
 }
 
 function renderStats(){
 $('totalCustomers').textContent=fa(customers.length);
 $('totalVisits').textContent=fa(visits.length);
 $('totalOrders').textContent=fa(orders.length);
-$('totalSales').textContent=money(orders.filter(o=>o.status!=='لغو شده').reduce((s,o)=>s+Number(o.total||0),0));
+$('totalSales').textContent=money(orders.filter(o=>o.status!=='لغو شده').reduce((s,o)=>s+orderFinal(o),0));
 }
 
 function renderFollowups(){
@@ -406,9 +524,11 @@ const t=today(),month=t.slice(0,7);
 const valid=orders.filter(o=>o.status!=='لغو شده');
 const day=valid.filter(o=>o.date===t);
 const mon=valid.filter(o=>(o.date||'').slice(0,7)===month);
-const sum=a=>a.reduce((s,o)=>s+Number(o.total||0),0);
+const sum=a=>a.reduce((s,o)=>s+orderFinal(o),0);
 $('salesToday').textContent=money(sum(day));
 $('salesMonth').textContent=money(sum(mon));
+$('paidTotal').textContent=money(valid.reduce((s,o)=>s+orderPaid(o),0));
+$('debtTotal').textContent=money(valid.reduce((s,o)=>s+orderRemaining(o),0));
 $('ordersToday').textContent=fa(day.length);
 $('ordersMonth').textContent=fa(mon.length);
 const statuses=['ثبت اولیه','تأیید شده','ارسال شده','تحویل شده','لغو شده'];
@@ -421,13 +541,13 @@ $('statusReport').innerHTML=statuses.map(s=>`
 function renderAll(){
 fillCustomerSelects();
 renderCustomers();
+renderProducts();
 renderHistory();
 renderStats();
 renderFollowups();
 renderReports();
 }
 
-/* مدیریت تب‌ها */
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
 document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
 document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));
@@ -439,47 +559,174 @@ e.preventDefault();
 const name=$('name').value.trim();
 if(!name)return;
 customers.unshift({
-id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-name,type:$('type').value,phone:$('phone').value.trim(),
-address:$('address').value.trim(),note:$('note').value.trim(),
-createdAt:new Date().toISOString()
+id:makeId(),name,type:$('type').value,
+phone:$('phone').value.trim(),address:$('address').value.trim(),
+note:$('note').value.trim(),createdAt:new Date().toISOString()
 });
 persist();
 e.target.reset();
 toast('مشتری ذخیره شد');
 });
 
+$('productForm').addEventListener('submit',e=>{
+e.preventDefault();
+const id=$('productId').value;
+const name=$('productName').value.trim();
+const price=Number($('productPrice').value);
+if(!name||price<0||!Number.isFinite(price)){toast('نام و قیمت کالا را بررسی کن');return;}
+const item={
+id:id||makeId(),name,
+code:$('productCode').value.trim(),
+category:$('productCategory').value.trim(),
+unit:$('productUnit').value,
+price,
+note:$('productNote').value.trim(),
+updatedAt:new Date().toISOString()
+};
+if(id){
+const index=products.findIndex(p=>p.id===id);
+if(index>=0)products[index]=item;
+else products.unshift(item);
+}else{
+products.unshift({...item,createdAt:new Date().toISOString()});
+}
+persist();
+resetProductForm();
+toast(id?'کالا ویرایش شد':'کالا ثبت شد');
+});
+
+function resetProductForm(){
+$('productForm').reset();
+$('productId').value='';
+$('productFormTitle').textContent='＋ ثبت کالای جدید';
+$('saveProductBtn').textContent='ذخیره کالا';
+$('cancelProductEdit').style.display='none';
+}
+
+$('cancelProductEdit').addEventListener('click',resetProductForm);
+
+$('productList').addEventListener('click',e=>{
+const edit=e.target.closest('[data-edit-product]');
+if(edit){
+const p=products.find(x=>x.id===edit.dataset.editProduct);
+if(!p)return;
+$('productId').value=p.id;
+$('productName').value=p.name||'';
+$('productCode').value=p.code||'';
+$('productCategory').value=p.category||'';
+$('productUnit').value=p.unit||'عدد';
+$('productPrice').value=p.price??0;
+$('productNote').value=p.note||'';
+$('productFormTitle').textContent='ویرایش کالا';
+$('saveProductBtn').textContent='ذخیره تغییرات';
+$('cancelProductEdit').style.display='block';
+window.scrollTo({top:0,behavior:'smooth'});
+return;
+}
+const del=e.target.closest('[data-delete-product]');
+if(del){
+const id=del.dataset.deleteProduct;
+if(!confirm('این کالا از بانک کالا حذف شود؟ سفارش‌های قبلی تغییر نمی‌کنند.'))return;
+products=products.filter(p=>p.id!==id);
+persist();
+toast('کالا حذف شد');
+}
+});
+
+$('productSearch').addEventListener('input',renderProducts);
+
+$('orderProductSelect').addEventListener('change',()=>{
+const p=products.find(x=>x.id===$('orderProductSelect').value);
+if(!p)return;
+$('orderProductName').value=p.name;
+$('orderProductUnit').value=p.unit||'عدد';
+$('orderUnitPrice').value=p.price??0;
+});
+
+$('addCartItem').addEventListener('click',()=>{
+const name=$('orderProductName').value.trim();
+const quantity=Number($('orderQuantity').value);
+const price=Number($('orderUnitPrice').value);
+if(!name){toast('نام کالا را وارد یا انتخاب کن');return;}
+if(!(quantity>0)||!(price>=0)){toast('تعداد و قیمت را بررسی کن');return;}
+cart.push({
+product:name,
+quantity,
+unit:$('orderProductUnit').value,
+unitPrice:price,
+total:quantity*price
+});
+$('orderProductName').value='';
+$('orderQuantity').value='';
+$('orderUnitPrice').value='';
+$('orderProductSelect').value='';
+renderCart();
+toast('کالا به سفارش اضافه شد');
+});
+
+$('cartList').addEventListener('click',e=>{
+const b=e.target.closest('[data-remove-cart]');
+if(!b)return;
+cart.splice(Number(b.dataset.removeCart),1);
+renderCart();
+});
+
+$('orderDiscount').addEventListener('input',updateOrderCalculation);
+$('orderPaid').addEventListener('input',updateOrderCalculation);
+
+$('orderForm').addEventListener('submit',e=>{
+e.preventDefault();
+if(!customers.length){toast('اول یک مشتری ثبت کن');return;}
+if(!cart.length){toast('حداقل یک کالا به سفارش اضافه کن');return;}
+const subtotal=cart.reduce((s,i)=>s+i.total,0);
+const discount=Math.max(0,Number($('orderDiscount').value)||0);
+const final=Math.max(0,subtotal-discount);
+const paid=Math.max(0,Number($('orderPaid').value)||0);
+if(discount>subtotal){toast('تخفیف نمی‌تواند از مبلغ سفارش بیشتر باشد');return;}
+if(paid>final){toast('مبلغ پرداختی نمی‌تواند بیشتر از مبلغ نهایی باشد');return;}
+
+const items=cart.map(i=>({...i}));
+orders.unshift({
+id:makeId(),
+customerId:$('orderCustomer').value,
+items,
+subtotal,
+discount,
+finalTotal:final,
+total:final,
+paid,
+remaining:final-paid,
+date:$('orderDate').value,
+status:$('orderStatus').value,
+note:$('orderNote').value.trim(),
+createdAt:new Date().toISOString()
+});
+persist();
+cart=[];
+e.target.reset();
+$('orderDate').value=today();
+$('orderDiscount').value='0';
+$('orderPaid').value='0';
+renderCart();
+toast('سفارش با موفقیت ثبت شد');
+});
+
 $('visitForm').addEventListener('submit',e=>{
 e.preventDefault();
 if(!customers.length){toast('اول یک مشتری ثبت کن');return;}
 visits.unshift({
-id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-customerId:$('visitCustomer').value,date:$('visitDate').value,
-result:$('visitResult').value,note:$('visitNote').value.trim(),
-followup:$('followupDate').value,createdAt:new Date().toISOString()
+id:makeId(),
+customerId:$('visitCustomer').value,
+date:$('visitDate').value,
+result:$('visitResult').value,
+note:$('visitNote').value.trim(),
+followup:$('followupDate').value,
+createdAt:new Date().toISOString()
 });
 persist();
 $('visitNote').value='';
 $('followupDate').value='';
 toast('ویزیت ثبت شد');
-});
-
-$('orderForm').addEventListener('submit',e=>{
-e.preventDefault();
-if(!customers.length){toast('اول یک مشتری ثبت کن');return;}
-const qty=Number($('quantity').value),price=Number($('unitPrice').value);
-if(!(qty>0)||!(price>=0)){toast('تعداد و قیمت را بررسی کن');return;}
-orders.unshift({
-id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-customerId:$('orderCustomer').value,product:$('product').value.trim(),
-quantity:qty,unit:$('unit').value,unitPrice:price,total:qty*price,
-date:$('orderDate').value,status:$('orderStatus').value,
-note:$('orderNote').value.trim(),createdAt:new Date().toISOString()
-});
-persist();
-e.target.reset();
-$('orderDate').value=today();
-toast('سفارش ذخیره شد');
 });
 
 $('search').addEventListener('input',renderCustomers);
@@ -489,7 +736,9 @@ const c=customers.find(x=>x.id===id);
 if(!c)return;
 const cv=visits.filter(v=>v.customerId===id).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
 const co=orders.filter(o=>o.customerId===id).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
-const sales=co.filter(o=>o.status!=='لغو شده').reduce((s,o)=>s+Number(o.total||0),0);
+const sales=co.filter(o=>o.status!=='لغو شده').reduce((s,o)=>s+orderFinal(o),0);
+const paid=co.filter(o=>o.status!=='لغو شده').reduce((s,o)=>s+orderPaid(o),0);
+const debt=co.filter(o=>o.status!=='لغو شده').reduce((s,o)=>s+orderRemaining(o),0);
 $('profileTitle').textContent=c.name;
 $('profileBody').innerHTML=`
 <div class="profilegrid">
@@ -497,17 +746,19 @@ $('profileBody').innerHTML=`
 <div class="profiletile"><small>شماره تماس</small><strong>${esc(c.phone||'ثبت نشده')}</strong></div>
 <div class="profiletile"><small>تعداد ویزیت</small><strong>${fa(cv.length)}</strong></div>
 <div class="profiletile"><small>تعداد سفارش</small><strong>${fa(co.length)}</strong></div>
-<div class="profiletile"><small>مجموع سفارش‌های غیرلغوشده</small><strong>${money(sales)}</strong></div>
+<div class="profiletile"><small>مجموع سفارش‌ها</small><strong>${money(sales)}</strong></div>
+<div class="profiletile"><small>پرداختی</small><strong>${money(paid)}</strong></div>
+<div class="profiletile"><small>مانده حساب</small><strong>${money(debt)}</strong></div>
 <div class="profiletile"><small>آدرس</small><strong>${esc(c.address||'ثبت نشده')}</strong></div>
 </div>
 ${c.note?`<div class="notice">یادداشت مشتری: ${esc(c.note)}</div>`:''}
 <div class="panel" style="box-shadow:none;padding:12px;margin-top:12px">
 <div class="panelhead"><h2>ویزیت‌های این مشتری</h2><span class="hint">${fa(cv.length)} مورد</span></div>
-${cv.length?cv.map(v=>`<div class="record"><div class="cinfo"><div class="cname">${esc(v.date)} · ${esc(v.result)}</div><div class="meta">${esc(v.note||'بدون یادداشت')}${v.followup?'<br>پیگیری: '+esc(v.followup)+(v.followup<today()?' · عقب‌افتاده':v.followup===today()?' · امروز':''):''}</div></div></div>`).join(''):'<div class="empty">هنوز ویزیتی ثبت نشده است.</div>'}
+${cv.length?cv.map(v=>`<div class="record"><div class="cinfo"><div class="cname">${esc(v.date)} · ${esc(v.result)}</div><div class="meta">${esc(v.note||'بدون یادداشت')}${v.followup?'<br>پیگیری: '+esc(v.followup):''}</div></div></div>`).join(''):'<div class="empty">هنوز ویزیتی ثبت نشده است.</div>'}
 </div>
 <div class="panel" style="box-shadow:none;padding:12px;margin-top:12px">
 <div class="panelhead"><h2>سفارش‌های این مشتری</h2><span class="hint">${fa(co.length)} مورد</span></div>
-${co.length?co.map(o=>`<div class="record"><div class="cinfo"><div class="cname">${esc(o.product)}</div><div class="meta">${esc(o.date)} · ${fa(o.quantity)} ${esc(o.unit)} · ${esc(o.status)}<br><span class="money">${money(o.total)}</span></div></div></div>`).join(''):'<div class="empty">هنوز سفارشی ثبت نشده است.</div>'}
+${co.length?co.map(o=>`<div class="record"><div class="cinfo"><div class="cname">${esc(o.date)} · ${esc(o.status)}</div><div class="meta">${orderItems(o).map(i=>esc(i.product)+' · '+fa(i.quantity)+' '+esc(i.unit)).join('<br>')}<br>مبلغ نهایی: <span class="money">${money(orderFinal(o))}</span><br>پرداختی: ${money(orderPaid(o))} · مانده: ${money(orderRemaining(o))}</div></div></div>`).join(''):'<div class="empty">هنوز سفارشی ثبت نشده است.</div>'}
 </div>`;
 $('profileModal').classList.add('open');
 }
@@ -554,44 +805,32 @@ toast('سفارش حذف شد');
 }
 });
 
-/* پشتیبان‌گیری متنی */
+/* پشتیبان‌گیری و بازیابی */
 function createBackup(){
 return {
 app:'Visityar',
-version:6,
+version:8,
 createdAt:new Date().toISOString(),
-data:{
-customers:customers,
-visits:visits,
-orders:orders
-}
+data:{customers,visits,orders,products}
 };
 }
 
 $('exportBackup').addEventListener('click',()=>{
 try{
-const backup=createBackup();
-const json=JSON.stringify(backup,null,2);
-$('backupOutput').value=json;
+$('backupOutput').value=JSON.stringify(createBackup(),null,2);
 $('backupOutput').focus();
 $('backupOutput').select();
-toast('متن پشتیبان ساخته شد؛ حالا آن را کپی کن');
+toast('متن پشتیبان ساخته شد');
 }catch(error){
-alert('ساخت پشتیبان با خطا مواجه شد: '+(error.message||'خطای نامشخص'));
+alert('ساخت پشتیبان با خطا مواجه شد: '+error.message);
 }
 });
 
-/* کپی متن پشتیبان */
 $('copyBackup').addEventListener('click',async()=>{
 const output=$('backupOutput');
-if(!output.value.trim()){
-toast('اول متن پشتیبان را بساز');
-return;
-}
-
+if(!output.value.trim()){toast('اول متن پشتیبان را بساز');return;}
 output.focus();
 output.select();
-
 try{
 if(navigator.clipboard&&navigator.clipboard.writeText){
 await navigator.clipboard.writeText(output.value);
@@ -599,115 +838,74 @@ toast('متن پشتیبان کپی شد');
 return;
 }
 }catch(error){}
-
 try{
-const copied=document.execCommand('copy');
-if(copied){
+if(document.execCommand('copy')){
 toast('متن پشتیبان کپی شد');
 return;
 }
 }catch(error){}
-
 output.focus();
 output.select();
-alert('کپی خودکار در این محیط پشتیبانی نمی‌شود. متن انتخاب شده است؛ لمس طولانی کن و گزینه کپی را بزن.');
+alert('کپی خودکار پشتیبانی نمی‌شود. متن انتخاب شده است؛ لمس طولانی کن و کپی را بزن.');
 });
 
-/* اعتبارسنجی اطلاعات پشتیبان */
 function validateBackup(backup){
-if(!backup||backup.app!=='Visityar'||!backup.data){
-throw new Error('این متن، پشتیبان معتبر ویزیت‌یار نیست.');
+if(!backup||backup.app!=='Visityar'||!backup.data)throw new Error('این پشتیبان معتبر ویزیت‌یار نیست.');
+const d=backup.data;
+if(!Array.isArray(d.customers)||!Array.isArray(d.visits)||!Array.isArray(d.orders))throw new Error('ساختار اطلاعات پشتیبان ناقص است.');
+if(d.products!==undefined&&!Array.isArray(d.products))throw new Error('ساختار بانک کالا معتبر نیست.');
+if(d.customers.length>100000||d.visits.length>200000||d.orders.length>200000||(d.products||[]).length>100000)throw new Error('تعداد اطلاعات پشتیبان غیرعادی است.');
+return {customers:d.customers,visits:d.visits,orders:d.orders,products:d.products||[]};
 }
 
-if(
-!Array.isArray(backup.data.customers)||
-!Array.isArray(backup.data.visits)||
-!Array.isArray(backup.data.orders)
-){
-throw new Error('ساختار اطلاعات پشتیبان کامل نیست.');
-}
-
-if(backup.data.customers.length>100000||
-backup.data.visits.length>200000||
-backup.data.orders.length>200000){
-throw new Error('تعداد اطلاعات داخل پشتیبان غیرعادی است.');
-}
-
-return backup.data;
-}
-
-/* بازیابی از متن */
 $('restoreBackup').addEventListener('click',()=>{
 const raw=$('backupInput').value.trim();
+if(!raw){alert('ابتدا متن پشتیبان را وارد کن.');return;}
+let data;
+try{data=validateBackup(JSON.parse(raw));}
+catch(error){alert(error.message||'متن پشتیبان قابل خواندن نیست.');return;}
 
-if(!raw){
-alert('ابتدا متن پشتیبان را در کادر وارد کن.');
-return;
-}
-
-let newData;
-
-try{
-const backup=JSON.parse(raw);
-newData=validateBackup(backup);
-}catch(error){
-alert(error.message||'متن پشتیبان قابل خواندن نیست.');
-return;
-}
-
-const summary=
-'اطلاعات موجود در پشتیبان:\n\n'+
-'مشتریان: '+newData.customers.length+'\n'+
-'ویزیت‌ها: '+newData.visits.length+'\n'+
-'سفارش‌ها: '+newData.orders.length+'\n\n'+
-'با ادامه، اطلاعات فعلی برنامه جایگزین می‌شود.\n'+
-'آیا مطمئنی؟';
-
+const summary='اطلاعات پشتیبان:\n\nمشتریان: '+data.customers.length+
+'\nویزیت‌ها: '+data.visits.length+
+'\nسفارش‌ها: '+data.orders.length+
+'\nکالاها: '+data.products.length+
+'\n\nبا ادامه، اطلاعات فعلی جایگزین می‌شود. آیا مطمئنی؟';
 if(!confirm(summary))return;
 
-let oldData;
-
-try{
-oldData={
+const old={
 customers:localStorage.getItem(KEYS.customers),
 visits:localStorage.getItem(KEYS.visits),
-orders:localStorage.getItem(KEYS.orders)
+orders:localStorage.getItem(KEYS.orders),
+products:localStorage.getItem(KEYS.products)
 };
 
-localStorage.setItem(KEYS.customers,JSON.stringify(newData.customers));
-localStorage.setItem(KEYS.visits,JSON.stringify(newData.visits));
-localStorage.setItem(KEYS.orders,JSON.stringify(newData.orders));
-
-customers=newData.customers;
-visits=newData.visits;
-orders=newData.orders;
-
+try{
+localStorage.setItem(KEYS.customers,JSON.stringify(data.customers));
+localStorage.setItem(KEYS.visits,JSON.stringify(data.visits));
+localStorage.setItem(KEYS.orders,JSON.stringify(data.orders));
+localStorage.setItem(KEYS.products,JSON.stringify(data.products));
+customers=data.customers;
+visits=data.visits;
+orders=data.orders;
+products=data.products;
+cart=[];
 renderAll();
+renderCart();
 $('backupInput').value='';
 $('backupOutput').value='';
 alert('اطلاعات با موفقیت بازیابی شد.');
-
 }catch(error){
-
-if(oldData){
 try{
-Object.keys(KEYS).forEach(name=>{
-if(oldData[name]===null){
-localStorage.removeItem(KEYS[name]);
-}else{
-localStorage.setItem(KEYS[name],oldData[name]);
+for(const name of Object.keys(KEYS)){
+if(old[name]===null)localStorage.removeItem(KEYS[name]);
+else localStorage.setItem(KEYS[name],old[name]);
 }
-});
-}catch(rollbackError){
-console.error('خطا در بازگردانی اطلاعات قبلی:',rollbackError);
-}
-}
-
+}catch(rollbackError){}
 customers=load(KEYS.customers);
 visits=load(KEYS.visits);
 orders=load(KEYS.orders);
+products=load(KEYS.products);
 renderAll();
-
 alert('بازیابی کامل نشد. اطلاعات قبلی تا حد امکان بازگردانده شد. علت: '+(error.message||'خطای ذخیره‌سازی'));
 }
 });
@@ -715,16 +913,15 @@ alert('بازیابی کامل نشد. اطلاعات قبلی تا حد امک�
 $('visitDate').value=today();
 $('orderDate').value=today();
 renderAll();
+renderCart();
 
 /* اتصال به محیط ایتا و هماهنگی رنگ‌ها */
 (function(){
 const app=window.Eitaa&&window.Eitaa.WebApp;
 if(!app)return;
-
 try{
 app.ready();
 app.expand();
-
 function updateTheme(){
 const theme=app.themeParams||{};
 const root=document.documentElement;
@@ -737,14 +934,9 @@ root.style.setProperty('--tg-theme-section-bg-color',theme.section_bg_color||the
 root.style.setProperty('--tg-theme-section-separator-color',theme.section_separator_color||'#e4ebe7');
 root.style.setProperty('--tg-theme-destructive-text-color',theme.destructive_text_color||'#b42318');
 }
-
 updateTheme();
-if(typeof app.onEvent==='function'){
-app.onEvent('themeChanged',updateTheme);
-}
-}catch(error){
-console.log('Eitaa SDK:',error);
-}
+if(typeof app.onEvent==='function')app.onEvent('themeChanged',updateTheme);
+}catch(error){console.log('Eitaa SDK:',error);}
 })();
 </script>
 </body>
