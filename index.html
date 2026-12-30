@@ -2412,19 +2412,14 @@ inv13Initialize();
 
 
 /* =========================
-   ویزیت‌یار نسخه ۱.۴: اسناد فروش و پیش‌فاکتور حرفه‌ای
+   ویزیت‌یار نسخه ۱.۴: فاکتور و پیش‌فاکتور
    ========================= */
 (function(){
 "use strict";
 const V14_KEY="visityar_demo_documents_v1";
-const V14_SELLER_KEY="visityar_demo_seller_profile_v1";
 let v14Docs=[];
-let v14Seller={name:"",nationalId:"",economicCode:"",registrationNo:"",taxMemoryId:"",phone:"",postalCode:"",address:""};
 function v14Read(){try{const x=JSON.parse(localStorage.getItem(V14_KEY)||"[]");return Array.isArray(x)?x:[]}catch(e){return []}}
 function v14Save(){try{localStorage.setItem(V14_KEY,JSON.stringify(v14Docs));}catch(e){alert("ذخیره اسناد انجام نشد؛ فضای مرورگر را بررسی کن.")}}
-function v14ReadSeller(){try{return {...v14Seller,...JSON.parse(localStorage.getItem(V14_SELLER_KEY)||"{}")}}catch(e){return v14Seller}}
-function v14SaveSeller(){v14Seller={name:v14Val("v14SellerName"),nationalId:v14Val("v14SellerNational"),economicCode:v14Val("v14SellerEconomic"),registrationNo:v14Val("v14SellerReg"),taxMemoryId:v14Val("v14SellerTax"),phone:v14Val("v14SellerPhone"),postalCode:v14Val("v14SellerPostal"),address:v14Val("v14SellerAddress")};localStorage.setItem(V14_SELLER_KEY,JSON.stringify(v14Seller));alert("اطلاعات فروشنده ذخیره شد.")}
-function v14Val(id){return document.getElementById(id)?.value?.trim()||""}
 function v14Id(){return "doc_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7)}
 function v14Money(n){return Math.round(Number(n)||0).toLocaleString("fa-IR")+" تومان"}
 function v14Date(){if(typeof today==="function")return today();let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -2437,69 +2432,69 @@ function v14Install(){
  const b=document.createElement("button");b.type="button";b.dataset.page="documents14Page";b.textContent="فاکتور و پیش‌فاکتور";nav.appendChild(b);
  const sec=document.createElement("section");sec.className="page";sec.id="documents14Page";
  sec.innerHTML=`
- <style>
- #documents14Page .v14-head{background:linear-gradient(135deg,#135b49,#21866a);color:white;border-radius:16px;padding:18px;margin-bottom:14px}
- #documents14Page .v14-head p{opacity:.9;margin:6px 0 0}
- #documents14Page .v14-panel{border:1px solid var(--border,#dce5df);border-radius:14px;padding:14px;margin:12px 0;background:var(--card,#fff)}
- #documents14Page .v14-lines{display:grid;gap:9px}
- #documents14Page .v14-line{display:grid;grid-template-columns:minmax(140px,2fr) minmax(70px,.7fr) minmax(100px,1fr) 42px;gap:7px;align-items:center;padding:9px;border:1px solid var(--border,#ddd);border-radius:10px}
- #documents14Page .v14-line input,#documents14Page .v14-line select{min-width:0;width:100%}
- #documents14Page .v14-summary{background:#f1f7f4;color:#164b3c;border-radius:10px;padding:12px;line-height:2}
- #documents14Page .v14-doc{border:1px solid var(--border,#ddd);border-radius:12px;padding:13px;margin:10px 0}
- @media(max-width:600px){#documents14Page .v14-line{grid-template-columns:1fr 1fr}#documents14Page .v14-line .v14-item-product{grid-column:1/-1}}
- </style>
- <div class="v14-head"><h2>فاکتور و پیش‌فاکتور</h2><p>اسناد مرتب و قابل چاپ؛ صدور فاکتور از سفارش، فروش یا دریافت مالی را دوباره ثبت نمی‌کند.</p></div>
- <div class="v14-panel"><h3>اطلاعات فروشنده / شرکت</h3><p class="muted">این مشخصات در بالای فاکتور و پیش‌فاکتور چاپ می‌شود. اطلاعات را یک‌بار ثبت کن.</p>
- <div class="grid">
- <div class="field"><label>نام شخص / شرکت فروشنده</label><input id="v14SellerName" placeholder="نام کامل یا نام شرکت"></div>
- <div class="field"><label>شناسه ملی / کد ملی</label><input id="v14SellerNational" inputmode="numeric"></div>
- <div class="field"><label>شماره اقتصادی</label><input id="v14SellerEconomic"></div>
- <div class="field"><label>شماره ثبت</label><input id="v14SellerReg"></div>
- <div class="field"><label>شناسه یکتای حافظه مالیاتی (در صورت وجود)</label><input id="v14SellerTax"></div>
- <div class="field"><label>تلفن</label><input id="v14SellerPhone"></div>
- <div class="field"><label>کد پستی</label><input id="v14SellerPostal"></div>
- </div><div class="field"><label>نشانی فروشنده</label><textarea id="v14SellerAddress"></textarea></div>
- <button type="button" onclick="v14SaveSeller()">ذخیره اطلاعات فروشنده</button></div>
- <div class="v14-panel"><h3>ساخت سند</h3><div class="actions"><button type="button" onclick="v14Show('invoice')">صدور فاکتور از سفارش</button><button type="button" class="secondary" onclick="v14Show('quote')">ساخت پیش‌فاکتور با انتخاب کالا</button></div></div>
- <div class="v14-panel" id="v14Create" style="display:none"></div>
- <div class="v14-panel"><h3>آرشیو اسناد</h3><div class="field"><input id="v14Search" placeholder="جستجوی شماره سند یا مشتری" oninput="v14Render()"></div><div id="v14List"></div></div>
- <p class="muted">توجه: این قالب برای ثبت و چاپ اطلاعات فاکتور طراحی شده است و به‌تنهایی صورتحساب الکترونیکی رسمی سامانه مؤدیان صادر یا ارسال نمی‌کند. شماره مالیاتی و شناسه یکتا باید از مسیرهای رسمی دریافت شوند.</p>`;
- main.appendChild(sec);v14LoadSellerForm();v14Render();
+ <div class="card"><h2>فاکتور و پیش‌فاکتور</h2><p class="muted">فاکتور از سفارش قطعی ساخته می‌شود و در فروش یا دفتر مالی دوباره ثبت نخواهد شد. پیش‌فاکتور مستقل است و تا زمان تبدیل، اثری بر فروش و موجودی ندارد.</p>
+ <div class="actions"><button type="button" onclick="v14Show('invoice')">صدور فاکتور از سفارش</button><button type="button" class="secondary" onclick="v14Show('quote')">ساخت پیش‌فاکتور</button></div></div>
+ <div class="card" id="v14Create" style="display:none"></div>
+ <div class="card"><h2>آرشیو اسناد</h2><div class="field"><input id="v14Search" placeholder="جستجوی شماره سند یا مشتری" oninput="v14Render()"></div><div id="v14List"></div></div>`;
+ main.appendChild(sec);v14Render();
 }
-function v14LoadSellerForm(){const map={v14SellerName:"name",v14SellerNational:"nationalId",v14SellerEconomic:"economicCode",v14SellerReg:"registrationNo",v14SellerTax:"taxMemoryId",v14SellerPhone:"phone",v14SellerPostal:"postalCode",v14SellerAddress:"address"};Object.entries(map).forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.value=v14Seller[k]||""})}
-function v14SellerFromForm(){return {name:v14Val("v14SellerName"),nationalId:v14Val("v14SellerNational"),economicCode:v14Val("v14SellerEconomic"),registrationNo:v14Val("v14SellerReg"),taxMemoryId:v14Val("v14SellerTax"),phone:v14Val("v14SellerPhone"),postalCode:v14Val("v14SellerPostal"),address:v14Val("v14SellerAddress")}}
-function v14Buyer(c){return {name:c?.name||"",nationalId:c?.nationalId||c?.nationalCode||"",economicCode:c?.economicCode||"",phone:c?.phone||"",postalCode:c?.postalCode||"",address:c?.address||""}}
 function v14Show(mode){
  const box=document.getElementById("v14Create");if(!box)return;box.style.display="block";
  if(mode==="invoice"){
   const available=orders.filter(o=>o.status!=="لغو شده");
-  box.innerHTML=`<h3>صدور فاکتور از سفارش ثبت‌شده</h3><div class="field"><label>انتخاب سفارش</label><select id="v14Order"><option value="">انتخاب سفارش</option>${available.map(o=>{let c=v14Customer(o.customerId);return `<option value="${v14Esc(o.id)}">${v14Esc(String(o.id).slice(-8))} | ${v14Esc(c?.name||"مشتری")} | ${v14Esc(o.date||"")} | ${v14Money(orderFinal(o))}</option>`}).join("")}</select></div><div class="actions"><button type="button" onclick="v14MakeInvoice()">صدور فاکتور</button><button type="button" class="secondary" onclick="v14Hide()">انصراف</button></div>`;
+  box.innerHTML=`<h3>صدور فاکتور از سفارش</h3><div class="field"><label>انتخاب سفارش</label><select id="v14Order"><option value="">انتخاب سفارش</option>${available.map(o=>{let c=v14Customer(o.customerId);return `<option value="${v14Esc(o.id)}">${v14Esc(o.id.slice(-8))} | ${v14Esc(c?.name||"مشتری")} | ${v14Esc(o.date||"")} | ${v14Money(orderFinal(o))}</option>`}).join("")}</select></div><div class="actions"><button type="button" onclick="v14MakeInvoice()">صدور فاکتور</button><button type="button" class="secondary" onclick="v14Hide()">انصراف</button></div>`;
  }else{
-  box.innerHTML=`<h3>پیش‌فاکتور جدید</h3><div class="grid"><div class="field"><label>مشتری</label><select id="v14Customer"><option value="">انتخاب مشتری</option>${customers.map(c=>`<option value="${v14Esc(c.id)}">${v14Esc(c.name)}</option>`).join("")}</select></div><div class="field"><label>تاریخ اعتبار</label><input id="v14Expiry" type="date"></div></div>
-  <div class="v14-panel"><div class="item-top"><b>اقلام پیش‌فاکتور</b><button type="button" class="secondary small" onclick="v14AddLine()">+ افزودن قلم</button></div><div id="v14QuoteLines" class="v14-lines"></div></div>
-  <div class="grid"><div class="field"><label>تخفیف (تومان)</label><input id="v14Discount" type="number" min="0" value="0" oninput="v14UpdateTotal()"></div><div class="field"><label>مالیات و عوارض (%)</label><input id="v14VatRate" type="number" min="0" max="100" step="0.01" value="0" oninput="v14UpdateTotal()"></div></div>
-  <div class="v14-summary" id="v14QuoteSummary">جمع اقلام: ۰ تومان<br>مبلغ نهایی: ۰ تومان</div>
-  <h4>اطلاعات تکمیلی خریدار (اختیاری)</h4><div class="grid"><div class="field"><label>شناسه ملی / کد ملی خریدار</label><input id="v14BuyerNational"></div><div class="field"><label>شماره اقتصادی خریدار</label><input id="v14BuyerEconomic"></div><div class="field"><label>کد پستی خریدار</label><input id="v14BuyerPostal"></div></div>
-  <div class="field"><label>توضیحات</label><textarea id="v14Note" rows="2"></textarea></div><div class="actions"><button type="button" onclick="v14MakeQuote()">ثبت پیش‌فاکتور</button><button type="button" class="secondary" onclick="v14Hide()">انصراف</button></div>`;
-  v14AddLine();
+  box.innerHTML=`<h3>ساخت پیش‌فاکتور</h3><div class="field"><label>مشتری</label><select id="v14Customer"><option value="">انتخاب مشتری</option>${customers.map(c=>`<option value="${v14Esc(c.id)}">${v14Esc(c.name)}</option>`).join("")}</select></div>
+  <div class="field"><label>تاریخ اعتبار (اختیاری)</label><input id="v14Expiry" type="date"></div><div class="field"><label>اقلام (هر خط: نام کالا | تعداد | قیمت واحد)</label><textarea id="v14Items" rows="5" placeholder="شکلات چیپسی | 2 | 1500000&#10;کرم فیلینگ | 1 | 2500000"></textarea></div><div class="field"><label>توضیحات</label><textarea id="v14Note" rows="2"></textarea></div><div class="actions"><button type="button" onclick="v14MakeQuote()">ثبت پیش‌فاکتور</button><button type="button" class="secondary" onclick="v14Hide()">انصراف</button></div><p class="muted">هر قلم را در یک خط وارد کن و بین نام، تعداد و قیمت از علامت | استفاده کن.</p>`;
  }
 }
-function v14AddLine(productId="",quantity=1,price=null,name="",unit=""){
- const host=document.getElementById("v14QuoteLines");if(!host)return;
- const row=document.createElement("div");row.className="v14-line";
- row.innerHTML=`<select class="v14-item-product" onchange="v14SelectProduct(this)"><option value="">انتخاب کالا از بانک / ورود دستی</option>${products.map(p=>`<option value="${v14Esc(p.id)}">${v14Esc(p.name)}</option>`).join("")}</select><input class="v14-item-qty" type="number" min="0.001" step="any" value="${quantity}" placeholder="تعداد" oninput="v14UpdateTotal()"><input class="v14-item-price" type="number" min="0" step="any" value="${price===null?"":price}" placeholder="قیمت واحد" oninput="v14UpdateTotal()"><button type="button" class="danger" title="حذف قلم" onclick="this.parentElement.remove();v14UpdateTotal()">×</button><input class="v14-item-name" placeholder="نام کالا (برای ورود دستی)" value="${v14Esc(name)}"><input class="v14-item-unit" placeholder="واحد" value="${v14Esc(unit)}">`;
- host.appendChild(row);if(productId){row.querySelector("select").value=productId;v14SelectProduct(row.querySelector("select"))}else if(price!==null){row.querySelector(".v14-item-price").value=price}v14UpdateTotal();
-}
-function v14SelectProduct(sel){const p=products.find(x=>x.id===sel.value),r=sel.closest(".v14-line");if(!p||!r)return;r.querySelector(".v14-item-name").value=p.name||"";r.querySelector(".v14-item-unit").value=p.unit||"عدد";r.querySelector(".v14-item-price").value=Number(p.price)||0;v14UpdateTotal()}
-function v14GetQuoteItems(){return [...(document.querySelectorAll("#v14QuoteLines .v14-line"))].map(r=>({productId:r.querySelector(".v14-item-product").value,name:r.querySelector(".v14-item-name").value.trim(),quantity:Number(r.querySelector(".v14-item-qty").value),unit:r.querySelector(".v14-item-unit").value.trim()||"عدد",unitPrice:Number(r.querySelector(".v14-item-price").value)})).filter(x=>x.name&&x.quantity>0&&Number.isFinite(x.unitPrice)&&x.unitPrice>=0)}
-function v14UpdateTotal(){const el=document.getElementById("v14QuoteSummary");if(!el)return;const items=v14GetQuoteItems(),subtotal=items.reduce((a,x)=>a+x.quantity*x.unitPrice,0),discount=Math.max(0,Number(v14Val("v14Discount"))||0),rate=Math.max(0,Math.min(100,Number(v14Val("v14VatRate"))||0)),tax=Math.max(0,subtotal-discount)*rate/100,total=Math.max(0,subtotal-discount)+tax;el.innerHTML=`جمع اقلام: ${v14Money(subtotal)}<br>تخفیف: ${v14Money(discount)}<br>مالیات و عوارض (${rate.toLocaleString("fa-IR")}٪): ${v14Money(tax)}<br><b>مبلغ نهایی: ${v14Money(total)}</b>`}
 function v14Hide(){let e=document.getElementById("v14Create");if(e){e.style.display="none";e.innerHTML=""}}
 function v14MakeInvoice(){
  const id=document.getElementById("v14Order")?.value,o=orders.find(x=>x.id===id);if(!o){alert("یک سفارش معتبر انتخاب کن.");return}
  if(v14Docs.some(d=>d.type==="invoice"&&d.orderId===id)){alert("برای این سفارش قبلاً فاکتور صادر شده است.");return}
- const c=v14Customer(o.customerId)||{},subtotal=(o.items||[]).reduce((a,x)=>a+(Number(x.quantity)||0)*(Number(x.unitPrice)||0),0),discount=Number(o.discount)||0;
- const d={id:v14Id(),type:"invoice",number:v14No("invoice"),orderId:id,customerId:o.customerId,date:o.date||v14Date(),items:(o.items||[]).map(x=>({...x})),subtotal,discount,taxRate:Number(o.taxRate)||0,taxAmount:Number(o.taxAmount)||0,total:orderFinal(o),seller:{...v14Seller},buyer:v14Buyer(c),note:o.note||"",createdAt:new Date().toISOString()};
- v14Docs.unshift(d);v14Save();v14Hide();v14Render();alert("فاکتور صادر شد؛ فروش یا دریافت مالی دوباره ثبت نمی‌شود.");
+ const d={id:v14Id(),type:"invoice",number:v14No("invoice"),orderId:id,customerId:o.customerId,date:o.date||v14Date(),items:(o.items||[]).map(x=>({...x})),subtotal:Number(o.subtotal)||0,discount:Number(o.discount)||0,total:orderFinal(o),note:o.note||"",createdAt:new Date().toISOString()};
+ v14Docs.unshift(d);v14Save();v14Hide();v14Render();alert("فاکتور صادر شد. این کار فروش یا دریافت مالی جدیدی ثبت نمی‌کند.");
 }
 function v14MakeQuote(){
- const customerId=v14Val("v14Customer"),items=v14GetQuoteItems(),expiry=v14Val("v14Expiry"),note=v14Val("v14Note"),discount=Math.max(0,Number(v14Val("v14Discount"))||0
+ const customerId=document.getElementById("v14Customer")?.value,raw=document.getElementById("v14Items")?.value||"",expiry=document.getElementById("v14Expiry")?.value||"",note=document.getElementById("v14Note")?.value||"";
+ if(!v14Customer(customerId)){alert("مشتری را انتخاب کن.");return}
+ const items=[];for(const line of raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)){const p=line.split("|").map(x=>x.trim());if(p.length<3||!p[0]||!(Number(p[1])>0)||!(Number(p[2])>=0)){alert("قالب اقلام درست نیست. نمونه: نام کالا | تعداد | قیمت واحد");return}items.push({productId:"",name:p[0],quantity:Number(p[1]),unit:"عدد",unitPrice:Number(p[2])})}
+ if(!items.length){alert("حداقل یک قلم وارد کن.");return}
+ const subtotal=items.reduce((a,x)=>a+x.quantity*x.unitPrice,0);
+ const d={id:v14Id(),type:"quote",number:v14No("quote"),customerId,date:v14Date(),expiry,items,subtotal,discount:0,total:subtotal,note,createdAt:new Date().toISOString(),status:"پیش‌نویس"};
+ v14Docs.unshift(d);v14Save();v14Hide();v14Render();alert("پیش‌فاکتور ثبت شد.");
+}
+function v14Render(){
+ const host=document.getElementById("v14List");if(!host)return;const q=(document.getElementById("v14Search")?.value||"").trim().toLowerCase();
+ const docs=v14Docs.filter(d=>{const c=v14Customer(d.customerId);return !q||String(d.number).toLowerCase().includes(q)||String(c?.name||"").toLowerCase().includes(q)});
+ host.innerHTML=docs.length?docs.map(d=>{const c=v14Customer(d.customerId);const type=d.type==="invoice"?"فاکتور فروش":"پیش‌فاکتور";return `<div class="list-item" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>${type} ${v14Esc(d.number)}</b><div class="muted">${v14Esc(c?.name||"مشتری حذف‌شده")} | ${v14Esc(d.date)} | ${v14Money(d.total)}</div></div><div class="actions"><button type="button" onclick="v14Print('${v14Esc(d.id)}')">چاپ / PDF</button>${d.type==="quote"&&!d.convertedOrderId?`<button type="button" class="secondary" onclick="v14Convert('${v14Esc(d.id)}')">تبدیل به سفارش</button>`:""}<button type="button" class="danger" onclick="v14Delete('${v14Esc(d.id)}')">حذف</button></div></div>`}).join(""):'<div class="empty">هنوز سندی ثبت نشده است.</div>';
+}
+function v14Print(id){
+ const d=v14Docs.find(x=>x.id===id);if(!d)return;const c=v14Customer(d.customerId)||{};const isInv=d.type==="invoice";
+ const rows=(d.items||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${v14Esc(x.name||"کالا")}</td><td>${v14Esc(x.quantity)} ${v14Esc(x.unit||"")}</td><td>${v14Money(x.unitPrice)}</td><td>${v14Money((Number(x.quantity)||0)*(Number(x.unitPrice)||0))}</td></tr>`).join("");
+ const html=`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>${isInv?"فاکتور":"پیش‌فاکتور"} ${v14Esc(d.number)}</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#222;margin:28px}h1{text-align:center;color:#176b55}table{width:100%;border-collapse:collapse;margin-top:25px}th,td{border:1px solid #bbb;padding:10px;text-align:right}th{background:#eef4f1}.meta{display:flex;justify-content:space-between;gap:20px;margin:25px 0}.total{text-align:left;font-size:18px;font-weight:bold;margin-top:20px}.note{margin-top:25px}@media print{button{display:none}}</style><h1>${isInv?"فاکتور فروش":"پیش‌فاکتور"}</h1><p style="text-align:center">شماره سند: ${v14Esc(d.number)}</p><div class="meta"><div><b>مشتری:</b> ${v14Esc(c.name||"")}<br><b>تماس:</b> ${v14Esc(c.phone||"")}<br><b>آدرس:</b> ${v14Esc(c.address||"")}</div><div><b>تاریخ:</b> ${v14Esc(d.date)}<br>${d.expiry?`<b>اعتبار تا:</b> ${v14Esc(d.expiry)}`:""}<br><b>شماره سفارش:</b> ${isInv?v14Esc(d.orderId):"—"}</div></div><table><thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>قیمت واحد</th><th>مبلغ</th></tr></thead><tbody>${rows}</tbody></table><div class="total">جمع کل: ${v14Money(d.total)}</div>${d.note?`<div class="note"><b>توضیحات:</b> ${v14Esc(d.note)}</div>`:""}<p style="margin-top:55px">مهر و امضا: ........................................</p><script>window.onload=function(){window.print()}<\/script></html>`;
+ const w=window.open("","_blank");if(!w){alert("مرورگر بازشدن پنجره چاپ را مسدود کرده؛ اجازه بازشدن پنجره را فعال کن.");return}w.document.open();w.document.write(html);w.document.close();
+}
+function v14Convert(id){
+ const d=v14Docs.find(x=>x.id===id);if(!d||d.type!=="quote"||d.convertedOrderId)return;
+ if(!confirm("این پیش‌فاکتور به سفارش قطعی تبدیل شود؟ فروش و مانده مشتری پس از تبدیل در برنامه ثبت می‌شود."))return;
+ const orderId=uid();const items=d.items.map(x=>({...x}));const total=Number(d.total)||0;
+ orders.unshift({id:orderId,customerId:d.customerId,date:v14Date(),status:"ثبت شده",items,subtotal:Number(d.subtotal)||total,discount:Number(d.discount)||0,finalTotal:total,total,paid:0,remaining:total,note:"تبدیل‌شده از پیش‌فاکتور "+d.number,createdAt:new Date().toISOString()});
+ d.convertedOrderId=orderId;d.status="تبدیل‌شده";v14Save();persist();renderAll();v14Render();alert("پیش‌فاکتور به سفارش تبدیل شد.");
+}
+function v14Delete(id){if(!confirm("این سند از آرشیو حذف شود؟"))return;v14Docs=v14Docs.filter(x=>x.id!==id);v14Save();v14Render()}
+function v14Backup(){
+ if(typeof window.createBackup!=="function"||window.createBackup.v14Patched)return;
+ const original=window.createBackup;const wrapped=function(){original();const f=document.getElementById("backupText");if(!f?.value)return;try{const d=JSON.parse(f.value);d.documents14=v14Docs;d.version=Math.max(Number(d.version)||0,14);f.value=JSON.stringify(d,null,2)}catch(e){}};wrapped.v14Patched=true;window.createBackup=wrapped;
+}
+function v14Restore(){
+ if(typeof window.restoreBackup!=="function"||window.restoreBackup.v14Patched)return;
+ const original=window.restoreBackup;const wrapped=function(){let d;try{d=JSON.parse(document.getElementById("restoreText")?.value||"")}catch(e){original();return}let accepted=false;const oldConfirm=window.confirm;try{window.confirm=function(message){const ok=oldConfirm.call(window,message);if(ok)accepted=true;return ok};original()}finally{window.confirm=oldConfirm}if(accepted){v14Docs=Array.isArray(d?.documents14)?d.documents14:[];v14Save();v14Render()}};wrapped.v14Patched=true;window.restoreBackup=wrapped;
+}
+window.v14Show=v14Show;window.v14Hide=v14Hide;window.v14MakeInvoice=v14MakeInvoice;window.v14MakeQuote=v14MakeQuote;window.v14Render=v14Render;window.v14Print=v14Print;window.v14Convert=v14Convert;window.v14Delete=v14Delete;
+v14Docs=v14Read();v14Install();v14Backup();v14Restore();
+})();
+
+</script>
+</body>
+</html>
