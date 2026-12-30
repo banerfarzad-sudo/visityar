@@ -168,6 +168,16 @@ footer{text-align:center;color:#91a098;font-size:10px;padding:20px}
 <div class="field"><label>توضیحات</label><textarea id="pNote"></textarea></div>
 <div class="actions"><button class="btn" id="saveProductBtn" onclick="saveProduct()">ثبت کالا</button><button class="btn secondary hidden" id="cancelProductEdit" onclick="resetProductForm()">انصراف</button></div>
 </div>
+
+<div class="card" id="bulkPriceImportCard">
+<h2>ورود گروهی کالا و لیست قیمت</h2>
+<p class="muted">این بخش عمومی است و برای هر شرکت یا کسب‌وکار قابل استفاده است. فایل CSV با کدگذاری UTF-8 را می‌توان از Excel یا Google Sheets خروجی گرفت. اطلاعات محصولات فعلی بدون تأیید شما تغییر نمی‌کند.</p>
+<div class="field"><label>انتخاب فایل CSV</label><input id="bulkPriceFile" type="file" accept=".csv,text/csv,text/plain"></div>
+<div class="field"><label>در صورت وجود کالای مشابه</label><select id="bulkPriceMode"><option value="update">به‌روزرسانی کالای موجود (بر اساس کد، و در نبود کد بر اساس نام)</option><option value="skip">رد کردن کالای تکراری و حفظ اطلاعات قبلی</option><option value="add">ثبت به‌عنوان کالای جدید حتی اگر مشابه وجود دارد</option></select></div>
+<div class="actions"><button type="button" class="btn secondary" onclick="v15DownloadSample()">دانلود فایل نمونه CSV</button><button type="button" class="btn" onclick="v15PreviewImport()">بررسی فایل و نمایش پیش‌نمایش</button></div>
+<div id="bulkPricePreview" class="muted" style="margin-top:12px"></div>
+<div class="actions hidden" id="bulkPriceActions"><button type="button" class="btn" onclick="v15CommitImport()">تأیید و وارد کردن کالاها</button><button type="button" class="btn secondary" onclick="v15CancelImport()">لغو</button></div>
+</div>
 <div class="card"><h2>فهرست کالاها</h2><input id="productSearch" placeholder="جستجوی کالا..." oninput="renderProducts()"><div id="productList"></div></div>
 </section>
 
@@ -2561,6 +2571,20 @@ v14Docs=v14Read();v14Seller=v14ReadSeller();v14Install();v14Backup();v14Restore(
 if(!window.v14OrderQuoteButton){const btn=[...document.querySelectorAll("#orders button")].find(x=>(x.textContent||"").trim()==="ثبت سفارش");if(btn){const q=document.createElement("button");q.type="button";q.className="btn secondary";q.textContent="ذخیره همین اقلام به‌عنوان پیش‌فاکتور";q.onclick=v14MakeQuoteFromOrder;btn.parentElement.appendChild(q);window.v14OrderQuoteButton=true}}
 })();
 
+
+
+/* v1.5 - ورود عمومی گروهی کالا و قیمت از CSV */
+(function(){
+ const norm=s=>String(s??'').replace(/^\uFEFF/,'').trim().toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s_\-ـ]+/g,'');
+ const digits=s=>String(s??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬،]/g,'').replace(/,/g,'').trim();
+ let rows=[],headers=[];
+ function parseCSV(text){text=text.replace(/^\uFEFF/,'');let first=(text.split(/\r?\n/,1)[0]||'');let delim=(first.match(/\t/g)||[]).length>(first.match(/;/g)||[]).length&&(first.match(/\t/g)||[]).length>(first.match(/,/g)||[]).length?'\t':((first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',');let out=[],row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){let c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(c===delim&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>String(x).trim()!==''))out.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(x=>String(x).trim()!==''))out.push(row);return out}
+ function colMap(h){let aliases={name:['نامکالا','ناممحصول','محصول','نام'],code:['کدکالا','کدمحصول','شناسهکالا','کد'],category:['دستهبندی','گروه','دستهبندی کالا'],unit:['واحد','واحداندازهگیری'],price:['قیمت','قیمتواحد','قیمتفروش','قیمتباارزشافزوده','نرخ'],note:['توضیحات','شرح','یادداشت'],weight:['وزن','وزنکارتن'],packaging:['شرح بستهبندی','بستهبندی']};let m={};for(let k in aliases){m[k]=h.findIndex(x=>aliases[k].includes(norm(x)))}return m}
+ window.v15DownloadSample=function(){let csv='نام کالا,کد کالا,دسته‌بندی,واحد,قیمت واحد,توضیحات\nنمونه محصول,1001,عمومی,عدد,250000,توضیحات نمونه';let blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='visityar-product-import-sample.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ window.v15PreviewImport=function(){let f=document.getElementById('bulkPriceFile').files[0],box=document.getElementById('bulkPricePreview'),act=document.getElementById('bulkPriceActions');act.classList.add('hidden');if(!f){box.textContent='ابتدا فایل CSV را انتخاب کن.';return}let r=new FileReader();r.onload=function(){try{let table=parseCSV(String(r.result||''));if(table.length<2)throw Error('فایل خالی است یا فقط سرتیتر دارد.');headers=table[0];let m=colMap(headers);if(m.name<0)throw Error('ستون نام کالا پیدا نشد. عنوان ستون باید «نام کالا» یا «نام محصول» باشد.');rows=table.slice(1).map((a,i)=>{let get=k=>m[k]>=0?String(a[m[k]]??'').trim():'';return {line:i+2,name:get('name'),code:get('code'),category:get('category'),unit:get('unit')||'عدد',price:Number(digits(get('price')))||0,note:[get('note'),get('weight')?'وزن: '+get('weight'):'',get('packaging')?'بسته‌بندی: '+get('packaging'):''].filter(Boolean).join(' | ')}}).filter(x=>x.name);if(!rows.length)throw Error('هیچ ردیف دارای نام کالا در فایل پیدا نشد.');let bad=rows.filter(x=>!Number.isFinite(x.price)||x.price<0).length;box.innerHTML='<b>پیش‌نمایش آماده است</b><br>تعداد کالاهای قابل ورود: '+rows.length+'<br>ردیف‌های دارای قیمت نامعتبر: '+bad+'<br><small>نمونه: '+rows.slice(0,5).map(x=>esc(x.name)+' — '+money(x.price)).join(' | ')+'</small><br><span class="muted">قیمت‌ها بدون تبدیل واحد وارد می‌شوند؛ واحد پول باید با تنظیمات و رویه کسب‌وکار شما یکسان باشد.</span>';act.classList.remove('hidden')}catch(e){rows=[];box.textContent='خطا در خواندن فایل: '+e.message}};r.onerror=()=>box.textContent='خواندن فایل با خطا مواجه شد.';r.readAsText(f,'UTF-8')};
+ window.v15CommitImport=function(){if(!rows.length){alert('ابتدا فایل را بررسی کن.');return}let mode=document.getElementById('bulkPriceMode').value,added=0,updated=0,skipped=0;for(let x of rows){let hit=-1;if(x.code)hit=products.findIndex(p=>String(p.code||'').trim()===x.code);if(hit<0)hit=products.findIndex(p=>norm(p.name)===norm(x.name));if(hit>=0&&mode==='skip'){skipped++;continue}let d={name:x.name,code:x.code,category:x.category,unit:x.unit,price:x.price,note:x.note};if(hit>=0&&mode==='update'){products[hit]={...products[hit],...d};updated++}else{products.unshift({...d,id:uid(),createdAt:new Date().toISOString()});added++}}persist();renderAll();rows=[];document.getElementById('bulkPricePreview').textContent='ورود انجام شد: '+added+' کالای جدید، '+updated+' کالای به‌روزرسانی‌شده، '+skipped+' کالای ردشده.';document.getElementById('bulkPriceActions').classList.add('hidden');document.getElementById('bulkPriceFile').value='';alert('ورود گروهی با موفقیت انجام شد.\nجدید: '+added+'\nبه‌روزرسانی: '+updated+'\nردشده: '+skipped)};
+ window.v15CancelImport=function(){rows=[];document.getElementById('bulkPricePreview').textContent='عملیات لغو شد.';document.getElementById('bulkPriceActions').classList.add('hidden')};
+})();
 
 </script>
 </body>
