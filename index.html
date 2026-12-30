@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#176b55">
-<title>ویزیت‌یار | نسخه ۱.۴</title>
+<title>ویزیت‌یار | نسخه ۱.۶</title>
 <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 <style>
 :root{--green:#176b55;--bg:#f4f7f6;--card:#fff;--text:#202b27;--muted:#718078;--line:#e4ebe7;--red:#c43d3d;--orange:#b87916;--blue:#2768a5}
@@ -68,7 +68,7 @@ footer{text-align:center;color:#91a098;font-size:10px;padding:20px}
 </style>
 </head>
 <body>
-<header><div class="header-row"><div><h1>ویزیت‌یار</h1><small>دستیار مدیریت فروش و ویزیت</small></div><span class="version">نسخه ۱.۴</span></div></header>
+<header><div class="header-row"><div><h1>ویزیت‌یار</h1><small>دستیار مدیریت فروش و ویزیت</small></div><span class="version">نسخه ۱.۶</span></div></header>
 
 <nav id="tabs">
 <button class="active" data-page="home">داشبورد</button>
@@ -2584,6 +2584,97 @@ if(!window.v14OrderQuoteButton){const btn=[...document.querySelectorAll("#orders
  window.v15PreviewImport=function(){let f=document.getElementById('bulkPriceFile').files[0],box=document.getElementById('bulkPricePreview'),act=document.getElementById('bulkPriceActions');act.classList.add('hidden');if(!f){box.textContent='ابتدا فایل CSV را انتخاب کن.';return}let r=new FileReader();r.onload=function(){try{let table=parseCSV(String(r.result||''));if(table.length<2)throw Error('فایل خالی است یا فقط سرتیتر دارد.');headers=table[0];let m=colMap(headers);if(m.name<0)throw Error('ستون نام کالا پیدا نشد. عنوان ستون باید «نام کالا» یا «نام محصول» باشد.');rows=table.slice(1).map((a,i)=>{let get=k=>m[k]>=0?String(a[m[k]]??'').trim():'';return {line:i+2,name:get('name'),code:get('code'),category:get('category'),unit:get('unit')||'عدد',price:Number(digits(get('price')))||0,note:[get('note'),get('weight')?'وزن: '+get('weight'):'',get('packaging')?'بسته‌بندی: '+get('packaging'):''].filter(Boolean).join(' | ')}}).filter(x=>x.name);if(!rows.length)throw Error('هیچ ردیف دارای نام کالا در فایل پیدا نشد.');let bad=rows.filter(x=>!Number.isFinite(x.price)||x.price<0).length;box.innerHTML='<b>پیش‌نمایش آماده است</b><br>تعداد کالاهای قابل ورود: '+rows.length+'<br>ردیف‌های دارای قیمت نامعتبر: '+bad+'<br><small>نمونه: '+rows.slice(0,5).map(x=>esc(x.name)+' — '+money(x.price)).join(' | ')+'</small><br><span class="muted">قیمت‌ها بدون تبدیل واحد وارد می‌شوند؛ واحد پول باید با تنظیمات و رویه کسب‌وکار شما یکسان باشد.</span>';act.classList.remove('hidden')}catch(e){rows=[];box.textContent='خطا در خواندن فایل: '+e.message}};r.onerror=()=>box.textContent='خواندن فایل با خطا مواجه شد.';r.readAsText(f,'UTF-8')};
  window.v15CommitImport=function(){if(!rows.length){alert('ابتدا فایل را بررسی کن.');return}let mode=document.getElementById('bulkPriceMode').value,added=0,updated=0,skipped=0;for(let x of rows){let hit=-1;if(x.code)hit=products.findIndex(p=>String(p.code||'').trim()===x.code);if(hit<0)hit=products.findIndex(p=>norm(p.name)===norm(x.name));if(hit>=0&&mode==='skip'){skipped++;continue}let d={name:x.name,code:x.code,category:x.category,unit:x.unit,price:x.price,note:x.note};if(hit>=0&&mode==='update'){products[hit]={...products[hit],...d};updated++}else{products.unshift({...d,id:uid(),createdAt:new Date().toISOString()});added++}}persist();renderAll();rows=[];document.getElementById('bulkPricePreview').textContent='ورود انجام شد: '+added+' کالای جدید، '+updated+' کالای به‌روزرسانی‌شده، '+skipped+' کالای ردشده.';document.getElementById('bulkPriceActions').classList.add('hidden');document.getElementById('bulkPriceFile').value='';alert('ورود گروهی با موفقیت انجام شد.\nجدید: '+added+'\nبه‌روزرسانی: '+updated+'\nردشده: '+skipped)};
  window.v15CancelImport=function(){rows=[];document.getElementById('bulkPricePreview').textContent='عملیات لغو شد.';document.getElementById('bulkPriceActions').classList.add('hidden')};
+})();
+
+
+/* v1.6 - مدیریت شرکت و کاربران (ذخیره محلی؛ بدون احراز هویت سروری) */
+(function(){
+ "use strict";
+ const COMPANY_KEY="visityar_company_profile_v16";
+ const STAFF_KEY="visityar_team_members_v16";
+ const PAGE_LIST=[
+  ["home","داشبورد"],["customers","مشتریان"],["visits","ثبت ویزیت"],["products","بانک کالا"],
+  ["orders","ثبت سفارش"],["finance","دفتر مالی"],["commission","پورسانت"],["history","سوابق"],
+  ["reports","گزارش‌ها"],["backup","پشتیبان‌گیری"],["documents14Page","فاکتور و پیش‌فاکتور"],
+  ["route12Page","برنامه مسیر ویزیت"],["inventory13Page","مدیریت انبار"]
+ ];
+ const PRESETS={
+  manager:PAGE_LIST.map(x=>x[0]),
+  supervisor:["home","customers","visits","products","orders","history","reports","documents14Page","route12Page","inventory13Page"],
+  visitor:["home","customers","visits","products","orders","history","route12Page"],
+  finance:["home","customers","orders","finance","commission","history","reports","backup","documents14Page"]
+ };
+ const ROLE_NAMES={manager:"مدیر",supervisor:"سرپرست",visitor:"ویزیتور",finance:"امور مالی",custom:"دسترسی سفارشی"};
+ let company={},staff=[],editingId="";
+ const $=id=>document.getElementById(id);
+ const esc16=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function read(key,fallback){try{const x=JSON.parse(localStorage.getItem(key)||"null");return x&&typeof x==="object"?x:fallback}catch(e){return fallback}}
+ function save(){try{localStorage.setItem(COMPANY_KEY,JSON.stringify(company));localStorage.setItem(STAFF_KEY,JSON.stringify(staff));return true}catch(e){alert("ذخیره تنظیمات انجام نشد؛ فضای ذخیره‌سازی دستگاه را بررسی کن.");return false}}
+ function install(){
+  if($("companyTeam16Page"))return;
+  const nav=$("tabs"),main=document.querySelector("main");if(!nav||!main)return;
+  const b=document.createElement("button");b.type="button";b.dataset.page="companyTeam16Page";b.textContent="شرکت و کاربران";nav.appendChild(b);
+  const sec=document.createElement("section");sec.className="page";sec.id="companyTeam16Page";
+  sec.innerHTML=`
+  <style>
+   #companyTeam16Page .v16-panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;margin:12px 0}
+   #companyTeam16Page .v16-panel h2{margin-bottom:5px}
+   #companyTeam16Page .v16-note{background:#fff7e8;border:1px solid #f0dfb8;color:#76551b;border-radius:10px;padding:10px;font-size:12px;margin:10px 0}
+   #companyTeam16Page .v16-perms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+   #companyTeam16Page .v16-perms label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:11px}
+   #companyTeam16Page .v16-perms input{width:auto;min-height:0}
+   #companyTeam16Page .v16-member{border:1px solid var(--line);border-radius:11px;padding:11px;margin:9px 0}
+   #companyTeam16Page .v16-member-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+   #companyTeam16Page .v16-logo{width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff}
+   @media(max-width:420px){#companyTeam16Page .v16-perms{grid-template-columns:1fr}}
+  </style>
+  <div class="v16-panel"><h2>پروفایل شرکت یا کسب‌وکار</h2><p class="muted">اطلاعاتی که اینجا وارد می‌کنی برای معرفی کسب‌وکار در همین دستگاه ذخیره می‌شود.</p>
+   <div class="grid"><div class="field"><label>نام شرکت / کسب‌وکار</label><input id="v16CompanyName" placeholder="مثلاً شرکت نمونه"></div>
+   <div class="field"><label>نام تجاری</label><input id="v16Brand" placeholder="نام برند"></div>
+   <div class="field"><label>نوع فعالیت</label><input id="v16BusinessType" placeholder="پخش، فروشگاه، خدمات و..."></div>
+   <div class="field"><label>شناسه ملی / کد ملی</label><input id="v16NationalId"></div>
+   <div class="field"><label>شماره اقتصادی</label><input id="v16Economic"></div>
+   <div class="field"><label>شماره ثبت</label><input id="v16Registration"></div>
+   <div class="field"><label>تلفن شرکت</label><input id="v16Phone" inputmode="tel"></div>
+   <div class="field"><label>ایمیل</label><input id="v16Email" type="email"></div>
+   <div class="field"><label>وب‌سایت</label><input id="v16Website" placeholder="https://"></div>
+   <div class="field"><label>کد پستی</label><input id="v16Postal"></div></div>
+   <div class="field"><label>نشانی</label><textarea id="v16Address"></textarea></div>
+   <div class="field"><label>نشانی اینترنتی لوگو (URL تصویر)</label><input id="v16Logo" placeholder="https://example.com/logo.png" oninput="v16LogoPreview()"></div><div class="actions"><img id="v16LogoPreviewImg" class="v16-logo" alt="پیش‌نمایش لوگوی شرکت" style="display:none"><span class="muted">پیش‌نمایش لوگو</span></div>
+   <div class="actions"><button class="btn" type="button" onclick="v16SaveCompany()">ذخیره اطلاعات شرکت</button><button class="btn secondary" type="button" onclick="v16UseAsSeller()">استفاده در فاکتور و پیش‌فاکتور</button><button class="btn secondary" type="button" onclick="v16ClearCompany()">پاک‌کردن فرم</button></div>
+  </div>
+  <div class="v16-panel"><h2>افزودن عضو تیم</h2><p class="muted">برای هر عضو نام کاربری، نقش و محدوده دسترسی پیشنهادی ثبت کن.</p>
+   <input type="hidden" id="v16EditId">
+   <div class="grid"><div class="field"><label>نام و نام خانوادگی *</label><input id="v16Name"></div>
+   <div class="field"><label>نام کاربری *</label><input id="v16Username" autocomplete="off"></div>
+   <div class="field"><label>شماره تماس</label><input id="v16MemberPhone" inputmode="tel"></div>
+   <div class="field"><label>نقش</label><select id="v16Role" onchange="v16ApplyRole()"><option value="manager">مدیر</option><option value="supervisor">سرپرست</option><option value="visitor" selected>ویزیتور</option><option value="finance">امور مالی</option><option value="custom">دسترسی سفارشی</option></select></div>
+   <div class="field"><label>وضعیت</label><select id="v16Active"><option value="true">فعال</option><option value="false">غیرفعال</option></select></div></div>
+   <div class="field"><label>سطح دسترسی به بخش‌ها</label><div class="v16-perms" id="v16Permissions"></div></div>
+   <div class="actions"><button class="btn" type="button" onclick="v16SaveMember()" id="v16SaveMemberBtn">ثبت عضو تیم</button><button class="btn secondary" type="button" onclick="v16ResetMember()">پاک‌کردن فرم</button></div>
+   <div class="v16-note">توجه: در این نسخه، اعضا و سطح دسترسی آن‌ها به‌صورت فهرست محلی ثبت می‌شوند. ورود با نام کاربری و رمز، محدودسازی واقعی صفحات و همگام‌سازی چند دستگاهی هنوز فعال نیست و برای امنیت واقعی به سرور و احراز هویت نیاز دارد.</div>
+  </div>
+  <div class="v16-panel"><h2>اعضای ثبت‌شده</h2><div id="v16MemberList"></div></div>`;
+  main.appendChild(sec);
+  PAGE_LIST.forEach(([id,label])=>{if(!$(id)){} });
+ }
+ function logoPreview(){const img=$("v16LogoPreviewImg"),url=$("v16Logo")?.value.trim()||"";if(!img)return;if(/^https:\/\//i.test(url)){img.src=url;img.style.display="block";img.onerror=()=>{img.style.display="none"}}else{img.removeAttribute("src");img.style.display="none"}}
+ function useAsSeller(){if(!company.name&&!company.brand){alert("ابتدا اطلاعات شرکت را ذخیره کن.");return}if(typeof window.v14SaveSeller!=="function"){alert("بخش فاکتور در دسترس نیست.");return}const map={v14SellerName:company.name||company.brand,v14SellerNational:company.nationalId||"",v14SellerEconomic:company.economicCode||"",v14SellerReg:company.registrationNo||"",v14SellerPhone:company.phone||"",v14SellerPostal:company.postalCode||"",v14SellerAddress:company.address||""};Object.entries(map).forEach(([id,value])=>{const el=$(id);if(el)el.value=value});window.v14SaveSeller();navigate("documents14Page");alert("اطلاعات شرکت در مشخصات فروشنده فاکتور کپی شد.")}
+ function loadCompanyForm(){const ids={v16CompanyName:"name",v16Brand:"brand",v16BusinessType:"businessType",v16NationalId:"nationalId",v16Economic:"economicCode",v16Registration:"registrationNo",v16Phone:"phone",v16Email:"email",v16Website:"website",v16Postal:"postalCode",v16Address:"address",v16Logo:"logoUrl"};Object.entries(ids).forEach(([id,k])=>{if($(id))$(id).value=company[k]||""});logoPreview()}
+ function renderPermissions(selected){const box=$("v16Permissions");if(!box)return;box.innerHTML=PAGE_LIST.filter(([id])=>$(id)).map(([id,label])=>`<label><input type="checkbox" value="${id}" ${selected.includes(id)?"checked":""}> ${label}</label>`).join("")}
+ function applyRole(){const role=$("v16Role")?.value||"visitor";renderPermissions(PRESETS[role]||PRESETS.visitor)}
+ function saveCompany(){const ids={name:"v16CompanyName",brand:"v16Brand",businessType:"v16BusinessType",nationalId:"v16NationalId",economicCode:"v16Economic",registrationNo:"v16Registration",phone:"v16Phone",email:"v16Email",website:"v16Website",postalCode:"v16Postal",address:"v16Address",logoUrl:"v16Logo"};company={};Object.entries(ids).forEach(([k,id])=>company[k]=$(id)?.value.trim()||"");if(save())alert("اطلاعات شرکت ذخیره شد.")}
+ function clearCompany(){if(!confirm("فقط فرم اطلاعات شرکت خالی شود؟ اطلاعات ذخیره‌شده تغییر نمی‌کند تا دوباره ذخیره کنی."))return;document.querySelectorAll("#companyTeam16Page input[id^='v16Company'],#companyTeam16Page input[id^='v16Brand'],#companyTeam16Page input[id^='v16Business'],#companyTeam16Page input[id^='v16National'],#companyTeam16Page input[id^='v16Economic'],#companyTeam16Page input[id^='v16Registration'],#companyTeam16Page input[id^='v16Phone'],#companyTeam16Page input[id^='v16Email'],#companyTeam16Page input[id^='v16Website'],#companyTeam16Page input[id^='v16Postal'],#companyTeam16Page textarea[id='v16Address'],#companyTeam16Page input[id='v16Logo']").forEach(x=>x.value="")}
+ function saveMember(){const name=$("v16Name").value.trim(),username=$("v16Username").value.trim(),id=$("v16EditId").value||("team_"+Date.now()+"_"+Math.random().toString(36).slice(2,7));if(!name||!username){alert("نام عضو و نام کاربری را وارد کن.");return}if(staff.some(x=>x.username.toLowerCase()===username.toLowerCase()&&x.id!==id)){alert("این نام کاربری قبلاً ثبت شده است.");return}const role=$("v16Role").value,permissions=[...document.querySelectorAll("#v16Permissions input:checked")].map(x=>x.value);const item={id,name,username,phone:$("v16MemberPhone").value.trim(),role,active:$("v16Active").value==="true",permissions,updatedAt:new Date().toISOString()};const at=staff.findIndex(x=>x.id===id);if(at>=0)staff[at]=item;else staff.unshift({...item,createdAt:new Date().toISOString()});if(save()){resetMember();renderMembers();alert("عضو تیم ذخیره شد.")}}
+ function resetMember(){["v16EditId","v16Name","v16Username","v16MemberPhone"].forEach(id=>$(id).value="");$("v16Role").value="visitor";$("v16Active").value="true";$("v16SaveMemberBtn").textContent="ثبت عضو تیم";applyRole()}
+ function renderMembers(){const box=$("v16MemberList");if(!box)return;if(!staff.length){box.innerHTML='<div class="empty">هنوز عضوی ثبت نشده است.</div>';return}box.innerHTML=staff.map(x=>`<div class="v16-member"><div class="v16-member-head"><div><b>${esc16(x.name)}</b> <span class="tag">${esc16(ROLE_NAMES[x.role]||"دسترسی سفارشی")}</span><br><span class="muted">نام کاربری: ${esc16(x.username)} ${x.phone?" | "+esc16(x.phone):""}</span><br><span class="tag ${x.active?"green":"red"}">${x.active?"فعال":"غیرفعال"}</span></div><div class="actions"><button class="btn secondary small" type="button" onclick="v16EditMember('${esc16(x.id)}')">ویرایش</button><button class="btn danger small" type="button" onclick="v16DeleteMember('${esc16(x.id)}')">حذف</button></div></div><div class="muted">دسترسی‌ها: ${(x.permissions||[]).map(id=>PAGE_LIST.find(p=>p[0]===id)?.[1]||id).join("، ")||"بدون دسترسی"}</div></div>`).join("")}
+ function editMember(id){const x=staff.find(z=>z.id===id);if(!x)return;$("v16EditId").value=x.id;$("v16Name").value=x.name||"";$("v16Username").value=x.username||"";$("v16MemberPhone").value=x.phone||"";$("v16Role").value=x.role||"custom";$("v16Active").value=x.active===false?"false":"true";renderPermissions(Array.isArray(x.permissions)?x.permissions:[]);$("v16SaveMemberBtn").textContent="ذخیره تغییرات عضو";$("v16Name").scrollIntoView({behavior:"smooth",block:"center"})}
+ function deleteMember(id){const x=staff.find(z=>z.id===id);if(!x||!confirm("عضو «"+x.name+"» از فهرست حذف شود؟"))return;staff=staff.filter(z=>z.id!==id);if(save())renderMembers()}
+ function backup(){if(typeof window.createBackup!=="function"||window.createBackup.v16Patched)return;const original=window.createBackup;const wrapped=function(){original();const f=$("backupText");if(!f?.value)return;try{const d=JSON.parse(f.value);d.companyProfile16=company;d.teamMembers16=staff;d.version=Math.max(Number(d.version)||0,16);f.value=JSON.stringify(d,null,2)}catch(e){}};wrapped.v16Patched=true;window.createBackup=wrapped}
+ function restore(){if(typeof window.restoreBackup!=="function"||window.restoreBackup.v16Patched)return;const original=window.restoreBackup;const wrapped=function(){let d;try{d=JSON.parse($("restoreText")?.value||"")}catch(e){original();return}let accepted=false;const old=window.confirm;try{window.confirm=function(m){const ok=old.call(window,m);if(ok)accepted=true;return ok};original()}finally{window.confirm=old}if(accepted){if(d?.companyProfile16&&typeof d.companyProfile16==="object")company=d.companyProfile16;if(Array.isArray(d?.teamMembers16))staff=d.teamMembers16;save();loadCompanyForm();renderMembers()}};wrapped.v16Patched=true;window.restoreBackup=wrapped}
+ window.v16SaveCompany=saveCompany;window.v16ClearCompany=clearCompany;window.v16LogoPreview=logoPreview;window.v16UseAsSeller=useAsSeller;window.v16ApplyRole=applyRole;window.v16SaveMember=saveMember;window.v16ResetMember=resetMember;window.v16EditMember=editMember;window.v16DeleteMember=deleteMember;
+ company=read(COMPANY_KEY,{});staff=read(STAFF_KEY,[]);if(!Array.isArray(staff))staff=[];
+ install();loadCompanyForm();applyRole();renderMembers();backup();restore();
 })();
 
 </script>
