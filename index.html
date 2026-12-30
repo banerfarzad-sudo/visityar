@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#176b55">
-<title>ویزیت‌یار | نسخه ۱.۷</title>
+<title>ویزیت‌یار | نسخه ۱.۸</title>
 <script src="https://developer.eitaa.com/eitaa-web-app.js">
 
 /* =========================
@@ -2716,6 +2716,36 @@ if(!window.v14OrderQuoteButton){const btn=[...document.querySelectorAll("#orders
  install();loadCompanyForm();applyRole();renderMembers();backup();restore();
 })();
 
+</script>
+
+<script>
+/* ویزیت‌یار ۱.۸: ورود و خروجی Excel */
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ let busy=false;
+ function loadXLSX(){return new Promise((resolve,reject)=>{if(window.XLSX)return resolve();if(busy){let n=0;let t=setInterval(()=>{if(window.XLSX){clearInterval(t);resolve()}else if(++n>100){clearInterval(t);reject(new Error('بارگذاری کتابخانه اکسل انجام نشد.'))}},100);return}busy=true;const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=()=>{busy=false;window.XLSX?resolve():reject(new Error('کتابخانه اکسل در دسترس نیست.'))};sc.onerror=()=>{busy=false;reject(new Error('اتصال به کتابخانه اکسل برقرار نشد. اینترنت را بررسی کن.'))};document.head.appendChild(sc)})}
+ function safe(v){return v==null?'':v}
+ function rowsFor(arr,fields){return arr.map(o=>{const r={};fields.forEach(([label,key])=>r[label]=safe(o[key]));r['داده کامل (JSON)']=JSON.stringify(o);return r})}
+ function makeSheet(wb,name,rows,headers){const ws=XLSX.utils.json_to_sheet(rows,{header:headers});ws['!cols']=headers.map(h=>({wch:Math.min(42,Math.max(14,String(h).length+5))}));XLSX.utils.book_append_sheet(wb,ws,name)}
+ async function exportExcel(){try{await loadXLSX();const wb=XLSX.utils.book_new();
+  const cf=[['شناسه','id'],['نام مشتری','name'],['نوع مشتری','type'],['تلفن','phone'],['تلفن دوم','phone2'],['نام خریدار','buyerName'],['وضعیت','status'],['منطقه','region'],['محدوده','area'],['نشانی','address'],['یادداشت','note']];
+  const pf=[['شناسه','id'],['نام کالا','name'],['کد کالا','code'],['گروه','category'],['واحد','unit'],['قیمت','price'],['یادداشت','note']];
+  const of=[['شناسه','id'],['شناسه مشتری','customerId'],['تاریخ','date'],['وضعیت','status'],['مبلغ نهایی','finalTotal'],['پرداخت اولیه','paid'],['توضیحات','note']];
+  const vf=[['شناسه','id'],['شناسه مشتری','customerId'],['تاریخ','date'],['نتیجه ویزیت','result'],['تاریخ پیگیری','followup'],['یادداشت','note']];
+  makeSheet(wb,'مشتریان',rowsFor(customers,cf),[...cf.map(x=>x[0]),'داده کامل (JSON)']);makeSheet(wb,'کالاها',rowsFor(products,pf),[...pf.map(x=>x[0]),'داده کامل (JSON)']);makeSheet(wb,'سفارش‌ها',rowsFor(orders,of),[...of.map(x=>x[0]),'داده کامل (JSON)']);makeSheet(wb,'ویزیت‌ها',rowsFor(visits,vf),[...vf.map(x=>x[0]),'داده کامل (JSON)']);
+  XLSX.writeFile(wb,'visityar-data-'+today()+'.xlsx');
+ }catch(e){alert('ساخت فایل اکسل ناموفق بود: '+e.message)}}
+ function parseJsonRows(ws){return XLSX.utils.sheet_to_json(ws,{defval:'',raw:false}).map(r=>{const raw=r['داده کامل (JSON)'];if(!raw)return null;try{return JSON.parse(raw)}catch(e){return null}}).filter(Boolean)}
+ function value(r,key){return r[key]===undefined?'':r[key]}
+ function importBasic(wsName,type){const ws=currentBook.Sheets[wsName];if(!ws)return {added:0,updated:0,skipped:0};let rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false}),added=0,updated=0,skipped=0;
+  if(type==='customers'){rows.forEach(r=>{let id=String(value(r,'شناسه')||'').trim(),name=String(value(r,'نام مشتری')||'').trim();if(!name){skipped++;return}let item={id:id||uid(),name,type:String(value(r,'نوع مشتری')),phone:String(value(r,'تلفن')),phone2:String(value(r,'تلفن دوم')),buyerName:String(value(r,'نام خریدار')),status:String(value(r,'وضعیت')||'فعال'),region:String(value(r,'منطقه')),area:String(value(r,'محدوده')),address:String(value(r,'نشانی')),note:String(value(r,'یادداشت'))};let i=customers.findIndex(x=>(id&&x.id===id)||(!id&&x.name.trim().toLowerCase()===name.toLowerCase()&&x.phone===item.phone));if(i>=0){customers[i]={...customers[i],...item,id:customers[i].id};updated++}else{customers.push(normalizeCustomer(item));added++}})}
+  else{rows.forEach(r=>{let id=String(value(r,'شناسه')||'').trim(),name=String(value(r,'نام کالا')||'').trim();if(!name){skipped++;return}let item={id:id||uid(),name,code:String(value(r,'کد کالا')),category:String(value(r,'گروه')),unit:String(value(r,'واحد')||'عدد'),price:Math.max(0,Number(String(value(r,'قیمت')).replace(/[,٬]/g,''))||0),note:String(value(r,'یادداشت'))};let i=products.findIndex(x=>(id&&x.id===id)||(!id&&((item.code&&x.code===item.code)||x.name.trim().toLowerCase()===name.toLowerCase())));if(i>=0){products[i]={...products[i],...item,id:products[i].id};updated++}else{products.push(item);added++}})}return {added,updated,skipped}}
+ let currentBook=null;
+ async function importExcel(file){if(!file)return;try{await loadXLSX();const data=await file.arrayBuffer();currentBook=XLSX.read(data,{type:'array'});const hasCustomers=!!currentBook.Sheets['مشتریان'],hasProducts=!!currentBook.Sheets['کالاها'];if(!hasCustomers&&!hasProducts){alert('در فایل، برگه «مشتریان» یا «کالاها» پیدا نشد.');return}if(!confirm('اطلاعات فایل با اطلاعات فعلی ادغام می‌شود؛ موارد دارای شناسه یکسان به‌روزرسانی و موارد جدید اضافه می‌شوند. اطلاعات فعلی حذف نمی‌شود. ادامه می‌دهی؟'))return;let c={added:0,updated:0,skipped:0},p={added:0,updated:0,skipped:0};if(hasCustomers)c=importBasic('مشتریان','customers');if(hasProducts)p=importBasic('کالاها','products');persist();renderAll();alert('ورود اکسل انجام شد.\nمشتریان: '+c.added+' جدید، '+c.updated+' به‌روزرسانی، '+c.skipped+' ردشده.\nکالاها: '+p.added+' جدید، '+p.updated+' به‌روزرسانی، '+p.skipped+' ردشده.');}catch(e){alert('خواندن فایل اکسل ناموفق بود: '+e.message)}finally{currentBook=null;$('v18ExcelFile').value=''}}
+ function install(){if($('v18ExcelTools'))return;const page=$('reports');if(!page)return;const box=document.createElement('div');box.className='card';box.id='v18ExcelTools';box.innerHTML='<h2>مدیریت فایل Excel | نسخه ۱.۸</h2><p class="muted">از اطلاعات مشتریان، کالاها، سفارش‌ها و ویزیت‌ها فایل Excel بگیر. برای ورود گروهی، برگه‌های «مشتریان» و «کالاها» را با همین عنوان‌ها و سرستون‌ها تکمیل کن؛ ورود مجدد اطلاعات را ادغام می‌کند و اطلاعات فعلی را پاک نمی‌کند.</p><div class="actions"><button class="btn" type="button" onclick="v18ExportExcel()">دریافت فایل Excel</button><button class="btn secondary" type="button" onclick="document.getElementById(\'v18ExcelFile\').click()">ورود فایل Excel</button><input id="v18ExcelFile" type="file" accept=".xlsx,.xls" style="display:none" onchange="v18ImportExcel(this.files[0])"></div><p class="muted">نکته: برگه‌های سفارش‌ها و ویزیت‌ها برای خروجی هستند؛ ورود گروهی در این نسخه برای مشتریان و کالاها فعال است. فایل با کتابخانه اکسل از اینترنت بارگذاری می‌شود.</p>';page.appendChild(box)}
+ window.v18ExportExcel=exportExcel;window.v18ImportExcel=importExcel;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+})();
 </script>
 </body>
 </html>
