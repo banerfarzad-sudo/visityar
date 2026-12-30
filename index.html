@@ -5,8 +5,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#176b55">
-<title>ویزیت‌یار | نسخه ۱.۶</title>
-<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+<title>ویزیت‌یار | نسخه ۱.۷</title>
+<script src="https://developer.eitaa.com/eitaa-web-app.js">
+
+/* =========================
+   نسخه ۱.۷: خروجی گزارش‌ها
+   افزونه مستقل؛ بدون تغییر در کلیدها و داده‌های نسخه‌های قبل
+========================= */
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const esc17=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const num17=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
+ const inRange=(date,from,to)=>!!date&&(!from||date>=from)&&(!to||date<=to);
+ function install17(){
+  const page=$('reports'); if(!page||$('v17ReportTools'))return;
+  const box=document.createElement('div');box.className='card';box.id='v17ReportTools';
+  box.innerHTML=`<h2>خروجی و چاپ گزارش‌ها | نسخه ۱.۷</h2>
+   <p class="muted">گزارش سفارش‌ها و ویزیت‌ها را برای بازه دلخواه دریافت کن. خروجی CSV با اکسل سازگار است و می‌توانی گزارش را به PDF چاپ کنی.</p>
+   <div class="grid"><div class="field"><label for="v17From">از تاریخ</label><input id="v17From" type="date"></div><div class="field"><label for="v17To">تا تاریخ</label><input id="v17To" type="date"></div></div>
+   <div class="actions" style="flex-wrap:wrap;margin-top:10px">
+    <button class="btn" type="button" onclick="v17ExportOrders()">خروجی سفارش‌ها (CSV)</button>
+    <button class="btn secondary" type="button" onclick="v17ExportVisits()">خروجی ویزیت‌ها (CSV)</button>
+    <button class="btn secondary" type="button" onclick="v17PrintReport()">چاپ گزارش / ذخیره PDF</button>
+   </div><div class="muted" id="v17ReportCount" style="margin-top:10px"></div>`;
+  page.appendChild(box);
+  const from=$('v17From'),to=$('v17To');
+  [from,to].forEach(x=>x&&x.addEventListener('change',updateCount)); updateCount();
+ }
+ function range(){const from=$('v17From')?.value||'',to=$('v17To')?.value||'';if(from&&to&&from>to){alert('تاریخ شروع نباید بعد از تاریخ پایان باشد.');return null}return {from,to}}
+ function filtered(){const r=range();if(!r)return null;const os=(Array.isArray(window.orders)?window.orders:orders).filter(o=>inRange(o.date||'',r.from,r.to));const vs=(Array.isArray(window.visits)?window.visits:visits).filter(v=>inRange(v.date||'',r.from,r.to));return {...r,os,vs}}
+ function updateCount(){const x=filtered();const el=$('v17ReportCount');if(!el)return;if(!x){el.textContent='بازه تاریخ را اصلاح کن.';return}el.textContent=`در این بازه ${x.os.length.toLocaleString('fa-IR')} سفارش و ${x.vs.length.toLocaleString('fa-IR')} ویزیت ثبت شده است.`}
+ function csvCell(v){let s=String(v??'');if(/^[=+@\-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+ function downloadCSV(filename,rows){const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+ function exportOrders(){const x=filtered();if(!x)return;const rows=[['تاریخ','نام مشتری','وضعیت سفارش','مبلغ نهایی','مبلغ دریافت‌شده','مانده','توضیحات']];x.os.forEach(o=>rows.push([o.date||'',typeof customerName==='function'?customerName(o.customerId):'',o.status||'ثبت شده',typeof orderFinal==='function'?orderFinal(o):num17(o.finalTotal??o.total),typeof orderReceived==='function'?orderReceived(o):num17(o.paid),typeof orderBalance==='function'?orderBalance(o):Math.max(0,num17(o.finalTotal??o.total)-num17(o.paid)),o.note||'']));downloadCSV('visityar-orders-'+(x.from||'all')+'-'+(x.to||'all')+'.csv',rows)}
+ function exportVisits(){const x=filtered();if(!x)return;const rows=[['تاریخ','نام مشتری','نتیجه ویزیت','تاریخ پیگیری','یادداشت']];x.vs.forEach(v=>rows.push([v.date||'',typeof customerName==='function'?customerName(v.customerId):'',v.result||'',v.followup||'',v.note||'']));downloadCSV('visityar-visits-'+(x.from||'all')+'-'+(x.to||'all')+'.csv',rows)}
+ function printReport(){const x=filtered();if(!x)return;const sales=x.os.reduce((s,o)=>s+(typeof orderFinal==='function'?orderFinal(o):num17(o.finalTotal??o.total)),0);const fmt=n=>num17(n).toLocaleString('fa-IR');const rows=x.os.map(o=>`<tr><td>${esc17(o.date||'')}</td><td>${esc17(typeof customerName==='function'?customerName(o.customerId):'')}</td><td>${esc17(o.status||'ثبت شده')}</td><td>${fmt(typeof orderFinal==='function'?orderFinal(o):o.finalTotal??o.total)}</td><td>${fmt(typeof orderReceived==='function'?orderReceived(o):o.paid)}</td><td>${fmt(typeof orderBalance==='function'?orderBalance(o):Math.max(0,num17(o.finalTotal??o.total)-num17(o.paid)))}</td></tr>`).join('');const vrows=x.vs.map(v=>`<tr><td>${esc17(v.date||'')}</td><td>${esc17(typeof customerName==='function'?customerName(v.customerId):'')}</td><td>${esc17(v.result||'')}</td><td>${esc17(v.followup||'')}</td><td>${esc17(v.note||'')}</td></tr>`).join('');const html=`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>گزارش ویزیت‌یار</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#222}h1,h2{color:#176b55}table{width:100%;border-collapse:collapse;margin:12px 0 28px;font-size:12px}th,td{border:1px solid #bbb;padding:7px;text-align:right}th{background:#eee}.summary{padding:12px;background:#f4f7f5;border:1px solid #ddd;margin:12px 0}@media print{button{display:none}body{margin:10mm}}</style><h1>گزارش عملکرد ویزیت‌یار</h1><p>بازه گزارش: ${esc17(x.from||'ابتدا')} تا ${esc17(x.to||'انتها')}</p><div class="summary">تعداد سفارش: ${fmt(x.os.length)} | فروش ثبت‌شده: ${fmt(sales)} | تعداد ویزیت: ${fmt(x.vs.length)}</div><h2>سفارش‌ها</h2><table><thead><tr><th>تاریخ</th><th>مشتری</th><th>وضعیت</th><th>مبلغ</th><th>دریافتی</th><th>مانده</th></tr></thead><tbody>${rows||'<tr><td colspan="6">سفارشی وجود ندارد</td></tr>'}</tbody></table><h2>ویزیت‌ها</h2><table><thead><tr><th>تاریخ</th><th>مشتری</th><th>نتیجه</th><th>پیگیری</th><th>یادداشت</th></tr></thead><tbody>${vrows||'<tr><td colspan="5">ویزیتی وجود ندارد</td></tr>'}</tbody></table><script>window.onload=()=>window.print()<\/script></html>`;const w=window.open('','_blank');if(!w){alert('پنجره چاپ مسدود شد. اجازه بازشدن پنجره را بده و دوباره تلاش کن.');return}w.document.open();w.document.write(html);w.document.close()}
+ window.v17ExportOrders=exportOrders;window.v17ExportVisits=exportVisits;window.v17PrintReport=printReport;
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install17);else install17();
+})();
+
+</script>
 <style>
 :root{--green:#176b55;--bg:#f4f7f6;--card:#fff;--text:#202b27;--muted:#718078;--line:#e4ebe7;--red:#c43d3d;--orange:#b87916;--blue:#2768a5}
 *{box-sizing:border-box}
@@ -68,7 +107,7 @@ footer{text-align:center;color:#91a098;font-size:10px;padding:20px}
 </style>
 </head>
 <body>
-<header><div class="header-row"><div><h1>ویزیت‌یار</h1><small>دستیار مدیریت فروش و ویزیت</small></div><span class="version">نسخه ۱.۶</span></div></header>
+<header><div class="header-row"><div><h1>ویزیت‌یار</h1><small>دستیار مدیریت فروش و ویزیت</small></div><span class="version">نسخه ۱.۷</span></div></header>
 
 <nav id="tabs">
 <button class="active" data-page="home">داشبورد</button>
